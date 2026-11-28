@@ -137,8 +137,11 @@ jobs:
               prompt, shortcut and uninstaller included
             - `openzclick-windows-x64.zip` - Windows, unzip and run `openzclick.exe`
             - `app-release.apk` - Android, sideload directly (debug signing key)
-            - `openzclick-unsigned.ipa` - iOS, sign with Sideloadly or AltStore
-            - `app.swbn` and `update_manifest.json` - the Isolated Web App bundle
+            - `openzclick-unsigned.ipa` - iOS, sign with Sideloadly or AltStore.
+              Not a supported platform: no iPhone has been tried with a real
+              controller, and Apple has not granted the multicast entitlement,
+              so the bridge cannot announce itself. The file keeps the code
+              compiling; do not expect it to work.
 
             The non-macOS assets are built on request: they stay attached to
             this release until the next run of their own workflow replaces

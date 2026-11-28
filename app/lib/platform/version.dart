@@ -8,4 +8,4 @@
 library;
 
 /// Version of this build, matching `version:` in `app/pubspec.yaml`.
-const String appVersion = '0.3.3+6';
+const String appVersion = '0.3.4+7';
