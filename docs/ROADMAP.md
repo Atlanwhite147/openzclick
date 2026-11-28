@@ -14,7 +14,8 @@ Open source, MIT, no paid tier. The project stays useful only if it runs where p
   another machine (PTR, SRV on 47123, and the six TXT fields the protocol asks
   for). Not yet verified on an Android device.
 - Linux keyboard and pointer injection through X11 and XTest.
-- Persisted settings, gear profile selection, continuous Android and iOS builds.
+- Persisted settings, gear profile selection, continuous Android and iOS builds
+  (the iOS one keeps an unsupported platform compiling).
 - Controller link supervision: plain-handshake fallback, silence detection and
   automatic reconnection, with the locked-controller case named instead of
   hanging (`docs/controllers.md`).
@@ -83,8 +84,10 @@ The bridge connects to the smart trainer, applies the resistance of the selected
 
 State: the FTMS codec, the virtual trainer logic, the wheel-size command and the Cycling Power service are implemented and tested (`docs/trainer-proxy.md`), with a scripted ride that runs without hardware. What remains is the Bluetooth part: an FTMS client towards the real trainer, a GATT server that exposes the services to the application, and the control loop between them.
 
+This path would make an iPhone usable without Apple's multicast entitlement, since a Bluetooth peripheral needs none. It does not make iOS supported today: nothing of the chain has been run on an iPhone.
+
 ### 5. iPhone multicast entitlement
-Not code: a request to Apple, with the paperwork written in `docs/ios-multicast.md`. Until it is granted, iOS listens but cannot announce.
+Not code: a request to Apple, with the paperwork written in `docs/ios-multicast.md`. Until it is granted, iOS listens but cannot announce. Until both this and a real controller on an iPhone are verified, iOS is not a supported platform: the list is Windows, macOS, Android.
 
 ## Planned from the survey of neighbouring projects
 

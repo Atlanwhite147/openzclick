@@ -198,8 +198,9 @@ media keys, volume, screenshot, minimal UI. Pure table work on top of Phase 1.
   `docs/injection.md` if a training application turns out to ignore injected events.
 - **A BLE peripheral on Windows.** The platform cannot be one; that is why the
   console route and the ESP32 projects exist.
-- **A second mobile application.** The Android and iOS builds already are that
-  application.
+- **A second mobile application.** The Android build already is that
+  application. The iOS build compiles but is not supported: no iPhone has been
+  tried with a real controller, and multicast needs Apple's entitlement.
 
 ## Order, and why
 

@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/logo-1024.png" alt="openzclick logo" width="128" height="128">
+
 # openzclick
 
 **Use your indoor cycling controller buttons with MyWhoosh.**
@@ -49,7 +51,13 @@ Windows is the only easy path today. The rest exist but ask more of you.
 | Windows | easy |
 | macOS | a few clicks: the app is not signed, so you allow it once, and give Bluetooth permission again after each update |
 | Android | a few clicks: install the APK, then accept *install from this source* |
-| iOS | not for you yet: needs a computer and signing that expires after seven days |
+
+Supported today: **Windows, macOS, Android**. There is an iPhone build, but it
+is not supported: no iPhone has been tried with a real controller, and Apple has
+not granted the multicast entitlement, so the bridge cannot announce itself on
+the network from a phone. An iPhone still makes a good console: open the address
+the bridge shows and drive it from there
+([docs/console.md](docs/console.md)).
 
 Files for all of them, and what each one does, are on the
 [releases page](https://github.com/Atlanwhite147/openzclick/releases/latest).
@@ -77,7 +85,8 @@ with your question: it carries what is needed to help you.
 
 ## What is missing
 
-The iPhone version has not been tried with a real controller.
+The iPhone build has never been tried with a real controller, and it is not
+supported.
 The left pod of a pair has only been tested on the right one.
 Becoming the trainer itself is not written yet.
 

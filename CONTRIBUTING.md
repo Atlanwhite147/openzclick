@@ -23,7 +23,7 @@ Every module runs without a radio or a network. The counts below are what the su
 |---|---|---|
 | `core/` | protocol, session, link supervision, gear engine, wheel-size scaling, mapping, gestures | 319 |
 | `transports/` | mDNS responder, TCP server, console relay and the page it serves, FTMS trainer proxy, Wahoo wheel commands, Cycling Power; Bluetooth stays an interface | 137 |
-| `app/` | pairing, gears, parked-gear setup, publishing, console, injection, device report, diagnostics on Android, iOS, Windows and macOS | 181 |
+| `app/` | pairing, gears, parked-gear setup, publishing, console, injection, device report, diagnostics on Android, Windows and macOS | 181 |
 
 ## Development loop
 
@@ -33,7 +33,7 @@ cd ../transports && dart pub get && dart test
 cd ../app && flutter pub get && flutter analyze && flutter test
 ```
 
-The CI runs exactly these commands, plus `flutter build apk` and a macOS build of the iOS application, so a green local run is a good predictor.
+The CI runs exactly these commands, plus `flutter build apk` and an unsigned iOS build, so a green local run is a good predictor. The iOS build is not a supported target: it exists to keep the code compiling while Apple's multicast entitlement is pending and no iPhone has been tried with a real controller. Supported platforms are Windows, macOS and Android.
 
 The CI pins the Flutter version (`flutter-version` in every workflow) instead of
 following `stable`, and it pins the one this project is developed against. The

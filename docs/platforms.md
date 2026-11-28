@@ -6,12 +6,16 @@ hardware.
 
 ## Capability matrix
 
-| Capability | Windows | Linux | macOS | Android | iOS |
-|---|:--:|:--:|:--:|:--:|
-| Pair the controller, gears, left and right | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Belongs to you, no account | ✅ | ✅ | ✅ | ✅ | ✅ |
-| mDNS announcement + TCP server | ✅ | ✅ | ✅ | ✅ | ⚠️ needs Apple's entitlement |
-| Drive the bridge from a phone | ✅ | ✅ | ✅ | ✅ | ✅ |
+Supported today: **Windows, macOS, Android**. The iOS column is kept because the
+build exists, but iOS is **not supported**: nothing was verified on an iPhone,
+and the multicast entitlement below is still missing.
+
+| Capability | Windows | Linux | macOS | Android | iOS (not supported) |
+|---|:--:|:--:|:--:|:--:|:--:|
+| Pair the controller, gears, left and right | ✅ | ✅ | ✅ | ✅ | ⚠️ unverified on an iPhone, always without an announcement |
+| Belongs to you, no account | ✅ | ✅ | ✅ | ✅ | ⚠️ unverified on an iPhone |
+| mDNS announcement + TCP server | ✅ | ✅ | ✅ | ✅ | ❌ blocked until Apple grants the entitlement |
+| Drive the bridge from a phone | ✅ | ✅ | ✅ | ✅ | ✅ console only, in a browser |
 | Keyboard injection (no protocol support) | ✅ `SendInput` | ✅ X11 | ❌ | - | - |
 | Tap injection (on-screen controls) | ❌ | ❌ | ❌ | ✅ accessibility service | ❌ |
 | Become the trainer (FTMS peripheral) | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -20,7 +24,10 @@ hardware.
 contributor
 
 iOS forbids synthetic input entirely, and its mDNS is blocked until Apple grants
-the multicast entitlement; the bridge then shows the address to type.
+the multicast entitlement. **The Bluetooth radio has never been exercised on an
+iPhone against real hardware**, so the first two rows describe code that builds,
+not a path a rider can rely on. An iPhone is useful as a console: the bridge
+shows its address, the phone opens it in a browser.
 
 ## Measured on real hardware
 
@@ -32,8 +39,9 @@ the multicast entitlement; the bridge then shows the address to type.
 | macOS 26.6, Click v2 | scan, connect, the `RideOn` handshake, `+` and `B` changing the gear in MyWhoosh during a real ride; the keepalive write every three seconds |
 
 The three modules run without a radio or a network. Still unverified: the
-Bluetooth radio on iOS against real hardware ([CONTRIBUTING.md](../CONTRIBUTING.md)
-explains how to report a controller that does not pair).
+Bluetooth radio on iOS against real hardware, which is why iOS is not listed as
+a supported platform ([CONTRIBUTING.md](../CONTRIBUTING.md) explains how to report
+a controller that does not pair).
 
 ## Why a phone cannot be the bridge
 
@@ -51,4 +59,6 @@ Only macOS is built automatically. The other files are built on request:
 gh workflow run "Windows build" -R Atlanwhite147/openzclick --ref main
 ```
 
-Same for `Android` and `iOS`.
+Same for `Android` and `iOS`. The iOS workflow still builds an unsigned `.ipa` of
+an unsupported platform; it exists to keep the code compiling, not as a shipped
+offer.

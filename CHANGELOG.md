@@ -14,7 +14,24 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- Documentation no longer lists iOS as a supported platform. Supported platforms
+  are Windows, macOS and Android: no iPhone has been tried with a real
+  controller, and Apple has not granted the multicast entitlement, so the bridge
+  cannot announce itself from a phone. An iPhone stays useful as a console. The
+  iOS build keeps compiling and its unsigned `.ipa` stays on the release page,
+  labelled as unsupported.
+
 ### Fixed
+- **The release page no longer offers a file nothing builds.** All four
+  publishing workflows still described `app.swbn` and `update_manifest.json`
+  among the release assets, but the browser target was removed and no workflow
+  produces them any more: the body promised a download that cannot exist. The
+  two lines are gone from each `body`.
+- **The version stamped in a bug report matches the build.** `appVersion` in
+  `app/lib/platform/version.dart` still said `0.3.3+6` while `pubspec.yaml` had
+  moved to `0.3.4+7`, so `version_test.dart` failed and a report from this build
+  would have sent a maintainer to the wrong commit.
 - **Buttons no longer vanish on a session that holds keys.** A controller that
   answered the encrypted handshake with `RideOn` and then streamed its frames in
   clear had every press silently dropped: the decryption failed, the frame was

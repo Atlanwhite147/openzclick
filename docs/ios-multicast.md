@@ -12,6 +12,9 @@ project does **not** reference it. This is deliberate: a provisioning profile
 without the entitlement fails to sign, so the continuous build would break for
 everyone before Apple answers.
 
+Because of this, **iOS is not a supported platform**: the bridge on a phone
+cannot announce itself, so nothing can discover it.
+
 ## Requesting it
 
 1. Sign in to the Apple developer portal with a paid account.
@@ -35,3 +38,9 @@ Once approved:
 The application still works on iPhone for everything else: pairing the
 controller, gears, gestures and diagnostics. Only the announcement is silent.
 Use the tap injection path or an Android device as the bridge in the meantime.
+
+Note that none of this makes iOS a supported platform yet: the pairing side has
+never been exercised on an iPhone against a real controller, so what is written
+above is what the code does, not what a rider has confirmed. iOS joins the
+supported list — Windows, macOS, Android — only once that radio is verified and
+Apple answers.

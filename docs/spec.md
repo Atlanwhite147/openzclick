@@ -193,7 +193,7 @@ Implement the TCP server described in Section 7.3, with a robust port selector (
 
 ### 8.2 BLE peripheral
 
-GATT server exposing the service in Section 7.4. On Android, verify that the peripheral is allowed in the background; on iOS, the advertisement is limited but sufficient.
+GATT server exposing the service in Section 7.4. On Android, verify that the peripheral is allowed in the background. On iOS, the advertisement is limited and iOS is not a supported platform: the multicast entitlement is pending and no iPhone has been tried against a real controller.
 
 ### 8.3 Local mode (injection)
 
