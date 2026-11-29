@@ -90,16 +90,35 @@ sh site/deploy/sync-downloads.sh --quiet  # cron
 
 The script reads `releases/latest` from the GitHub API, downloads each asset,
 refuses it if the size or the `sha256` digest published by the API does not
-match, and only then replaces the published file (`install` into a temp name,
-then `mv`). A cron entry keeps it in step once a day:
+match, and only then replaces the published file: it downloads into a temp name
+in the same directory, then `mv`, which is atomic on one filesystem. A half
+downloaded file is never visible under the real name, and a file whose digest is
+unchanged is not touched at all.
+
+It runs **hourly**, from a systemd timer on this machine (the GitHub workflow
+cannot reach the server: nothing is listening on the public side, everything goes
+through the tunnel):
 
 ```
-/etc/cron.d/openzclick-downloads
-17 4 * * * root /bin/sh /home/alban/workspace/openzclick/site/deploy/sync-downloads.sh --quiet >> /var/log/openzclick-downloads.log 2>&1
+openzclick-downloads.timer  ->  openzclick-downloads.service
+OnCalendar=hourly, Persistent=true, RandomizedDelaySec=180
 ```
 
-A release workflow can call the same script as its last step, which is better
-than waiting for 04:17.
+```sh
+systemctl list-timers 'openzclick*'
+journalctl -u openzclick-downloads -n 20
+sudo systemctl start openzclick-downloads.service   # force a run now
+```
+
+Every run rewrites `downloads/version.txt`, which the page fetches to say what it
+is actually serving:
+
+```
+version: openzclick 0.3.4
+tag: latest
+synced: 2026-11-29 15:09 UTC
+sha256 openzclick-setup.exe: 99576830…
+```
 
 nginx serves these four paths with `Content-Type: application/octet-stream`
 (`application/vnd.android.package-archive` for the APK), `Content-Disposition:

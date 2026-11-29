@@ -192,6 +192,8 @@
       </article>
     </div>
 
+    <p class="downloads-version" hidden></p>
+
     <figure class="shot shot-phone shot-frame shot-start">
       <img src="assets/img/first-start.webp" width="520" height="881" alt="The openzclick first start on a phone: wake the pod, pair the controller, four steps with a Skip link." loading="lazy">
       <figcaption>First start: four steps, or Skip and pair from the main screen.</figcaption>
@@ -314,5 +316,24 @@
     </nav>
   </div>
 </footer>
+<script>
+// The binaries are refreshed hourly by a systemd timer; this line says which
+// version is actually on the disk, not the one the page was written for.
+(() => {
+  const el = document.querySelector('.downloads-version');
+  if (!el) return;
+  fetch('downloads/version.txt', {cache: 'no-store'})
+    .then(r => (r.ok ? r.text() : Promise.reject(new Error(r.status))))
+    .then(text => {
+      const field = key => (text.match(new RegExp('^' + key + ': (.*)$', 'm')) || [])[1];
+      const version = field('version');
+      const synced = field('synced');
+      if (!version) return;
+      el.textContent = synced ? 'Serving ' + version + ', synced ' + synced + '.' : 'Serving ' + version + '.';
+      el.hidden = false;
+    })
+    .catch(() => {});
+})();
+</script>
 </body>
 </html>

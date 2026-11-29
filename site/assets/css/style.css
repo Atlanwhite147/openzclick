@@ -156,6 +156,9 @@ p{margin:0 0 1em}
 
 .shot-start{width:min(100%,300px);margin-top:clamp(34px,4vw,48px)}
 
+.downloads-version{margin:22px 0 0;font-size:.82rem;color:var(--muted)}
+.downloads-version[hidden]{display:none}
+
 /* ---------- video ---------- */
 .video{margin:clamp(34px,4vw,48px) 0 0;border-radius:var(--radius);overflow:hidden;background:#11171B;
   border:1px solid rgba(228,222,211,.9);box-shadow:var(--shadow)}

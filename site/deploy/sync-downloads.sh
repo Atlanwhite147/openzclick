@@ -84,4 +84,22 @@ while IFS="$(printf '\t')" read -r src dst size digest url; do
 done < "$TMP/plan"
 
 [ "$fail" = 0 ] || die "at least one file failed its check"
+
+# A small manifest, so the page can say which version it is actually serving
+# instead of promising one the binaries are not.
+VERSION=$(python3 -c "import json;d=json.load(open('$TMP/release.json'));print(d.get('name') or d.get('tag_name'))")
+TAG=$(python3 -c "import json;d=json.load(open('$TMP/release.json'));print(d['tag_name'])")
+{
+  printf 'version: %s\n' "$VERSION"
+  printf 'tag: %s\n' "$TAG"
+  printf 'synced: %s\n' "$(date -u '+%Y-%m-%d %H:%M UTC')"
+  for f in openzclick-setup.exe openzclick-windows-x64.zip openzclick-macos.zip openzclick-android.apk; do
+    [ -f "$DEST/$f" ] || continue
+    printf 'sha256 %s: %s\n' "$f" "$(sha256sum "$DEST/$f" | cut -d' ' -f1)"
+  done
+} > "$TMP/version.txt"
+sudo install -m 0644 -o www-data -g www-data "$TMP/version.txt" "$DEST/.version.txt.new"
+sudo mv "$DEST/.version.txt.new" "$DEST/version.txt"
+say "manifest: $VERSION"
+
 say "done"
