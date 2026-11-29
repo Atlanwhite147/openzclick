@@ -10,7 +10,7 @@ Some applications accept neither the network protocol nor a Bluetooth controller
 | Android | no (the platform forbids it) | yes, through the accessibility service | implemented, verified |
 | Windows | yes, through `SendInput` (`user32.dll`) | yes, cursor move and left click | implemented, measured on one machine: the keys arrive in a window that does not own the application; whether a training application accepts them is unverified (`#measured-on-windows`) |
 | macOS | yes, through `CGEvent` (`MacKeyInjection`, in the runner) | yes, cursor move and left click | implemented, **not measured on a Mac**: needs the Accessibility permission, which macOS refuses to grant to a sandboxed application, so the macOS build is no longer sandboxed |
-| iOS | no | no | impossible, iOS has no synthetic input. Not a supported platform: no real hardware run, and no multicast entitlement |
+| iOS | no | no | impossible, iOS has no synthetic input. Not a supported platform: no real hardware run. The announcement itself is no longer blocked by the multicast entitlement |
 
 ## The Linux implementation
 

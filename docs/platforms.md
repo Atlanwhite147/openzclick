@@ -7,8 +7,10 @@ hardware.
 ## Capability matrix
 
 Supported today: **Windows, macOS, Android**. The iOS column is kept because the
-build exists, but iOS is **not supported**: nothing was verified on an iPhone,
-and the multicast entitlement below is still missing.
+build exists, but iOS is **not supported**: nothing was verified on an iPhone.
+The entitlement is no longer the reason: the system publisher announces without
+it, and what is missing is a measurement, a game on another device connecting to
+a phone that announces.
 
 | Capability | Windows | Linux | macOS | Android | iOS (not supported) |
 |---|:--:|:--:|:--:|:--:|:--:|

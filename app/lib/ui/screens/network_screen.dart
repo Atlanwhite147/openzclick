@@ -42,6 +42,18 @@ class TargetScreen extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: <Widget>[
+            if (Capabilities.isUnproven)
+              const Card(
+                child: ListTile(
+                  leading: Icon(Icons.science_outlined),
+                  title: Text('This platform is not supported yet'),
+                  subtitle: Text(
+                    'The bridge can listen and announce itself here, but nobody '
+                    'has measured a game on another device connecting to it. '
+                    'Ride with openzclick on a computer or an Android phone.',
+                  ),
+                ),
+              ),
             if (Capabilities.canPublish)
               Card(
                 child: SwitchListTile(

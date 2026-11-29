@@ -48,12 +48,18 @@ All notable changes to this project are documented here. The format follows [Kee
   channel; not measured on a Mac.
 
 ### Changed
+- **The interface says an iPhone is not supported, in the same breath as it runs
+  the bridge.** The announcement now works on iOS, but no game on another device
+  has been measured connecting to an iPhone: the Network screen therefore keeps
+  the publish switch and carries one sentence saying the platform is not
+  supported yet, so that a running bridge is never read as a promise.
 - Documentation no longer lists iOS as a supported platform. Supported platforms
   are Windows, macOS and Android: no iPhone has been tried with a real
-  controller, and Apple has not granted the multicast entitlement, so the bridge
-  cannot announce itself from a phone. An iPhone stays useful as a console. The
-  iOS build keeps compiling and its unsigned `.ipa` stays on the release page,
-  labelled as unsupported.
+  controller, so nothing of that chain is measured. The announcement itself is no
+  longer the blocker, the system publisher provides it without an entitlement;
+  what is unproven is a game on another device connecting to a phone. An iPhone
+  stays useful as a console. The iOS build keeps compiling and its unsigned
+  `.ipa` stays on the release page, labelled as unsupported.
 
 ### Fixed
 - **The release page no longer offers a file nothing builds.** All four

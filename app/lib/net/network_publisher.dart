@@ -52,9 +52,9 @@ class NetworkPublisher implements PublisherPort {
 
   /// Whether the service is announced with mDNS.
   ///
-  /// iOS refuses multicast without an entitlement granted by Apple: the server
-  /// still listens, and the address is displayed so that a client can be
-  /// configured by hand.
+  /// On iOS the announcement goes through the system publisher, which needs no
+  /// entitlement: the server listens and the platform still stays unsupported,
+  /// because no game has been measured connecting to an iPhone.
   @override
   final bool advertise;
 

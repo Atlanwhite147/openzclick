@@ -60,10 +60,10 @@ Windows is the only easy path today. The rest exist but ask more of you.
 | Android | a few clicks: install the APK, then accept *install from this source* |
 
 Supported today: **Windows, macOS, Android**. There is an iPhone build, but it
-is not supported: no iPhone has been tried with a real controller, and Apple has
-not granted the multicast entitlement, so the bridge cannot announce itself on
-the network from a phone. An iPhone still makes a good console: open the address
-the bridge shows and drive it from there
+is not supported: no iPhone has been tried with a real controller, and no game on
+another device has been measured connecting to a phone that announces. An iPhone
+still makes a good console: open the address the bridge shows and drive it from
+there
 ([docs/console.md](docs/console.md)).
 
 Files for all of them, and what each one does, are on the

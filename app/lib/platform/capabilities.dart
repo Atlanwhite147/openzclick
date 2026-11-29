@@ -20,6 +20,16 @@ abstract final class Capabilities {
   /// True on macOS.
   static bool get isMacOS => defaultTargetPlatform == TargetPlatform.macOS;
 
+  /// True on a platform whose code compiles but whose chain nobody has measured
+  /// end to end.
+  ///
+  /// iOS today: the bridge can listen, it can announce itself through the system
+  /// publisher, but no game on another device has ever been seen connecting to an
+  /// iPhone. The interface keeps the capability and says out loud that the
+  /// platform is not supported, so that a rider never reads a running bridge as a
+  /// promise.
+  static bool get isUnproven => isIOS;
+
   /// True when the host can announce a service over mDNS.
   ///
   /// iOS is not excluded any more: its system publisher (`NetService`) emits the

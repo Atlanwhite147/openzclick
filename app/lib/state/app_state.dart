@@ -38,9 +38,11 @@ class AppState extends ChangeNotifier {
 
   /// Publication towards a training application.
   ///
-  /// iOS cannot announce a service without Apple's multicast entitlement, so
-  /// the publisher only listens there and the address is shown to the user. A
-  /// browser cannot publish at all: it becomes the console of a bridge instead.
+  /// iOS is not a supported platform, but it is no longer blocked by Apple's
+  /// multicast entitlement: the system publisher announces for the application.
+  /// The capability stays on, and the interface says out loud that the platform
+  /// is unsupported and unmeasured. A browser cannot publish at all: it becomes
+  /// the console of a bridge instead.
   ///
   /// A caller may supply one, which is how the console paths are tested without
   /// a network.
