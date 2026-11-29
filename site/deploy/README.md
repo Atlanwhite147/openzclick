@@ -62,6 +62,52 @@ POST /zones/<zone>/dns_records
 {"type":"CNAME","name":"openzclick","content":"b3b55161-4264-40ea-a986-52a708306a29.cfargotunnel.com","proxied":true}
 ```
 
+## The downloads are served by the site
+
+`/var/www/openzclick/downloads/` holds the four published binaries under names
+that never change:
+
+| File served | Asset on GitHub | Size |
+|---|---|---:|
+| `openzclick-setup.exe` | `openzclick-setup.exe` | 11 MB |
+| `openzclick-windows-x64.zip` | `openzclick-windows-x64.zip` | 13 MB |
+| `openzclick-macos.zip` | `openzclick-macos.zip` | 19 MB |
+| `openzclick-android.apk` | `app-release.apk` | 57 MB |
+
+The HTML links to `downloads/<file>` with the `download` attribute, so a click
+saves the file instead of opening a release page. GitHub keeps the history, the
+sources and the checksums; it is no longer the way to get a binary.
+
+That directory is **not** in the repository, and `install.sh` excludes it from
+the rsync, otherwise every deploy would delete it.
+
+Refresh it with:
+
+```sh
+sh site/deploy/sync-downloads.sh          # verbose
+sh site/deploy/sync-downloads.sh --quiet  # cron
+```
+
+The script reads `releases/latest` from the GitHub API, downloads each asset,
+refuses it if the size or the `sha256` digest published by the API does not
+match, and only then replaces the published file (`install` into a temp name,
+then `mv`). A cron entry keeps it in step once a day:
+
+```
+/etc/cron.d/openzclick-downloads
+17 4 * * * root /bin/sh /home/alban/workspace/openzclick/site/deploy/sync-downloads.sh --quiet >> /var/log/openzclick-downloads.log 2>&1
+```
+
+A release workflow can call the same script as its last step, which is better
+than waiting for 04:17.
+
+nginx serves these four paths with `Content-Type: application/octet-stream`
+(`application/vnd.android.package-archive` for the APK), `Content-Disposition:
+attachment` and `Cache-Control: max-age=300`, so a new build shows within five
+minutes instead of being cached for a year. Cloudflare's free plan caps a
+proxied response at 100 MB: the largest file here is 57 MB, so it fits, but a
+future build above that limit would have to stay on GitHub.
+
 ## The stylesheet carries its own hash
 
 `install.sh` computes `sha256(assets/css/style.css)` truncated to eight

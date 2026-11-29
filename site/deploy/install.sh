@@ -9,7 +9,9 @@ SRC=site
 [ -f "$SRC/index.html" ] || { echo "run me from the repository root" >&2; exit 1; }
 
 sudo mkdir -p "$ROOT"
-sudo rsync -a --delete --exclude deploy --exclude README.md "$SRC"/ "$ROOT"/
+# downloads/ holds the binaries published from the release; it is never in the
+# repository, so it must survive the mirror.
+sudo rsync -a --delete --exclude deploy --exclude README.md --exclude downloads "$SRC"/ "$ROOT"/
 
 # Cache-busting: the stylesheet is served immutable for a year, so its URL must
 # carry the hash of its own bytes. Stamped on the deployed copy, never guessed.
