@@ -220,7 +220,9 @@ Implement public standards only: FTMS (`0x1826`, control point `0x2AD9`, indoor 
 ## 9. Network discovery: pitfalls
 
 - Android: Wi-Fi multicast lock required to receive mDNS.
-- Windows: mDNS depends on Bonjour or on the system resolver; warn the user if the announcement is not visible.
+- Windows: the bridge answers mDNS itself, so nothing has to be installed
+  for it; whether MyWhoosh's own lookup finds it on a Windows machine with no
+  third-party responder is still unmeasured.
 - Guest networks, client isolation, mesh repeaters: they block discovery. Document a check, "is the announcement visible?", inside the app.
 - Changing band or access point invalidates sockets: re-register the announcement and reopen the TCP socket.
 
