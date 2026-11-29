@@ -18,6 +18,14 @@ openzclick runs on the same PC as MyWhoosh. It listens to your controller over
 Bluetooth and tells MyWhoosh when you press a button. No account, no
 subscription, no cable, no driver.
 
+## Watch it first
+
+[![openzclick on Windows: install, pair the Click, connect MyWhoosh, change gear](docs/tuto-windows.gif)](https://github.com/Atlanwhite147/openzclick/releases/latest/download/openzclick-tuto-windows-1080p.mp4)
+
+Eighty seconds, from the installer to the first gear change. The
+[full video](https://github.com/Atlanwhite147/openzclick/releases/latest/download/openzclick-tuto-windows-1080p.mp4)
+has the sound and English subtitles.
+
 ## Windows, the easy way
 
 This is the one path tested on real hardware. Follow it in order.
