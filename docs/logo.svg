@@ -1,10 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1000 1000">
-<defs><linearGradient id="bg-D-geometrie-nuit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#11171B"/><stop offset="1" stop-color="#1B242B"/></linearGradient></defs>
-<rect x="0" y="0" width="1000" height="1000" rx="0" fill="url(#bg-D-geometrie-nuit)"/>
-<circle cx="625" cy="625" r="405" fill="#D6427E"/>
-<circle cx="625" cy="625" r="210" fill="#11171B"/>
-<rect x="625" y="0" width="375" height="1000" rx="0" fill="#11171B"/>
-<rect x="0" y="625" width="1000" height="375" rx="0" fill="#11171B"/>
-<circle cx="625" cy="625" r="290" fill="#E8622C"/>
-<circle cx="625" cy="625" r="110" fill="#11171B"/>
+  <defs>
+    <mask id="quarter-annulus">
+      <rect x="0" y="0" width="625" height="625" fill="#ffffff"/>
+      <circle cx="625" cy="625" r="210" fill="#000000"/>
+    </mask>
+    <mask id="ring">
+      <circle cx="625" cy="625" r="290" fill="#ffffff"/>
+      <circle cx="625" cy="625" r="110" fill="#000000"/>
+    </mask>
+  </defs>
+  <circle cx="625" cy="625" r="405" fill="#D6427E" mask="url(#quarter-annulus)"/>
+  <circle cx="625" cy="625" r="290" fill="#E8622C" mask="url(#ring)"/>
 </svg>
