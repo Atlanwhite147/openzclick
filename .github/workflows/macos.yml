@@ -116,12 +116,26 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Read the version the release is named after
+        id: version
+        run: |
+          version=$(grep -m1 '^version:' app/pubspec.yaml | sed 's/^version: *//' | cut -d'+' -f1)
+          if [ -z "$version" ]; then
+            echo "no version in app/pubspec.yaml" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Publish or refresh the latest release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Latest build
-          prerelease: true
+          name: openzclick ${{ steps.version.outputs.version }}
+          # A normal release, not a pre-release: GitHub only resolves
+          # `releases/latest` (the address the app's Download line opens) to
+          # a published, non-prerelease release.
+          prerelease: false
+          make_latest: true
           fail_on_unmatched_files: true
           files: app/build/openzclick-macos.zip
           body: |
