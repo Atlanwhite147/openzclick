@@ -220,6 +220,11 @@
     </details>
 
     <details class="qa">
+      <summary>Does openzclick need Bonjour on Windows?</summary>
+      <p>No: openzclick writes its own multicast announcement, in Dart, on port 5353, and needs nothing from Apple. The dependency is on MyWhoosh's side, which on Windows browses for the service through Apple's Bonjour stack. Nobody has measured a Windows machine without Bonjour, so whether the install is truly required is still an open question.</p>
+    </details>
+
+    <details class="qa">
       <summary>The pod is not found when I press Scan.</summary>
       <p>It went to sleep. Press <b>+</b> on the Click, wait for the light to blink, then press <b>Scan</b> within about thirty seconds. <i>Nothing answered</i> in the app means exactly that: it was asleep, not broken.</p>
     </details>
