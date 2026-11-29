@@ -32,9 +32,41 @@ class AdvancedScreen extends StatelessWidget {
       builder: (BuildContext context, _) => ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
+          _PeripheralCard(state: state),
           _InjectionCard(state: state),
           _ProtocolBench(state: state),
         ],
+      ),
+    );
+  }
+}
+
+/// The Bluetooth peripheral: a second announcement, for the applications that
+/// look for a controller over Bluetooth rather than over the network.
+class _PeripheralCard extends StatelessWidget {
+  const _PeripheralCard({required this.state});
+
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool supported = state.peripheral.supported;
+    final bool running = state.peripheral.running;
+    return Card(
+      child: SwitchListTile(
+        title: const Text('Bluetooth controller'),
+        subtitle: Text(
+          !supported
+              ? 'Not available on this device'
+              : state.peripheral.error ??
+                    (running
+                        ? 'An application can connect to the controller over '
+                              'Bluetooth'
+                        : 'For applications that only look for a Bluetooth '
+                              'controller'),
+        ),
+        value: running,
+        onChanged: supported ? (_) => state.togglePeripheral() : null,
       ),
     );
   }

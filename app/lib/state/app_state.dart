@@ -8,6 +8,7 @@ import '../net/android_injection.dart';
 import '../net/desktop_injection.dart';
 import '../net/injection_publisher.dart';
 import '../net/key_profiles.dart';
+import '../net/peripheral_publisher.dart';
 import '../net/publisher.dart';
 import '../platform/android_keepalive.dart';
 import '../platform/capabilities.dart';
@@ -62,6 +63,12 @@ class AppState extends ChangeNotifier {
   /// Application whose shortcuts are injected, `mywhoosh` until the rider says
   /// otherwise.
   String _keyProfileId = 'mywhoosh';
+
+  /// Bluetooth peripheral: the second way out, for the applications that look
+  /// for a controller over Bluetooth instead of over the network.
+  late final PeripheralPublisher peripheral = PeripheralPublisher(
+    keymap: keymap,
+  );
 
   /// Profile in use.
   KeyProfile get keyProfile => keyProfileById(_keyProfileId);
@@ -183,6 +190,11 @@ class AppState extends ChangeNotifier {
       _persist();
       notifyListeners();
     };
+    peripheral.onChanged = () {
+      _syncKeepAlive();
+      notifyListeners();
+    };
+    peripheral.actions.listen(_onAction);
     gestures = ButtonGestureDetector(
       onAction: _onAction,
       doubleTapWindow: doubleTapWindow ?? const Duration(milliseconds: 320),
@@ -235,8 +247,9 @@ class AppState extends ChangeNotifier {
   /// definition — the training one is in front. Android only; elsewhere this is
   /// a no-op, which is why the decision lives here rather than in the platform.
   void _syncKeepAlive() {
-    final bool wanted =
-        controller.status == ControllerStatus.ready || publisher.running;
+    final bool wanted = controller.status == ControllerStatus.ready ||
+        publisher.running ||
+        peripheral.running;
     if (wanted == _keepAliveOn) return;
     _keepAliveOn = wanted;
     if (wanted) {
@@ -261,6 +274,7 @@ class AppState extends ChangeNotifier {
       case Action.steerRight:
         await publisher.publish(action);
         await injection.publish(action);
+        await peripheral.publish(action);
         notifyListeners();
       default:
         notifyListeners();
@@ -281,6 +295,7 @@ class AppState extends ChangeNotifier {
   Future<void> sendDirection(Action action) async {
     lastAction = action;
     await publisher.publish(action);
+    await peripheral.publish(action);
     await injection.publish(action);
     notifyListeners();
   }
@@ -303,6 +318,16 @@ class AppState extends ChangeNotifier {
       await injection.start();
     }
     _persist();
+    notifyListeners();
+  }
+
+  /// Starts or stops the Bluetooth peripheral.
+  Future<void> togglePeripheral() async {
+    if (peripheral.running) {
+      await peripheral.stop();
+    } else {
+      await peripheral.start();
+    }
     notifyListeners();
   }
 
@@ -342,6 +367,7 @@ class AppState extends ChangeNotifier {
     _syncConsole(action);
     for (int i = 0; i < count; i++) {
       unawaited(publisher.publish(action));
+      unawaited(peripheral.publish(action));
     }
     unawaited(injection.publish(action, repeat: count));
     notifyListeners();
@@ -566,8 +592,10 @@ class AppState extends ChangeNotifier {
     controller.onChanged = null;
     publisher.onChanged = null;
     injection.onChanged = null;
+    peripheral.onChanged = null;
     injection.stop();
     gestures.dispose();
+    peripheral.dispose();
     publisher.dispose();
     _buttonSubscription?.cancel();
     _consoleSubscription?.cancel();

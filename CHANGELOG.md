@@ -23,6 +23,16 @@ All notable changes to this project are documented here. The format follows [Kee
   one action that helps: quit MyWhoosh and open it again. The measurement is a
   wire observation; attributing the browse to the game is an inference, and the
   card only appears when a browse was actually seen.
+- **The bridge can now be the Bluetooth controller an application connects to.**
+  The GATT service uses the specification's UUIDs (`d273f680`, buttons `f681`,
+  haptics `f682`, app info `f683`) instead of project-local ones, with the SIG
+  Device Information service beside it. Notifications go through one serialized
+  queue spaced by 500 ms, because Android drops concurrent notifications and a
+  lost release leaves a button stuck down; buttons changed together share one
+  frame, capped at the specification's 20 bytes. The Android backend
+  (`BluetoothGattServer`) is written and compiles; macOS and iOS still need a
+  `CBPeripheralManager` one, and nothing has been measured against a real
+  application yet.
 
 ### Changed
 - Documentation no longer lists iOS as a supported platform. Supported platforms

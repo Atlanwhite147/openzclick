@@ -18,6 +18,7 @@ and the multicast entitlement below is still missing.
 | Drive the bridge from a phone | ✅ | ✅ | ✅ | ✅ | ✅ console only, in a browser |
 | Keyboard injection (no protocol support) | ✅ `SendInput` | ✅ X11 | ❌ | - | - |
 | Tap injection (on-screen controls) | ❌ | ❌ | ❌ | ✅ accessibility service | ❌ |
+| Bluetooth controller (GATT peripheral) | ❌ | ❌ | ❌ | ⚠️ written and compiled, never measured against an application | ❌ |
 | Become the trainer (FTMS peripheral) | ❌ | ❌ | ❌ | ❌ | ❌ |
 
 ✅ verified · ⚠️ works with a platform constraint · ❌ not implemented, open to a

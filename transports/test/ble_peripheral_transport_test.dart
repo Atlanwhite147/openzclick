@@ -14,36 +14,30 @@ class FakeBleBackend implements BlePeripheralBackend {
   final StreamController<BleCentralEvent> _events =
       StreamController<BleCentralEvent>.broadcast();
 
-  final List<
-      ({
-        String deviceName,
-        String serviceUuid,
-        Map<String, String> characteristics
-      })> advertisements = <({
-    String deviceName,
-    String serviceUuid,
-    Map<String, String> characteristics
-  })>[];
-  final List<({String uuid, List<int> value})> notifications =
-      <({String uuid, List<int> value})>[];
+  final List<({String deviceName, List<BleGattService> services})>
+      advertisements = <({String deviceName, List<BleGattService> services})>[];
+  final List<({String uuid, List<int> value, DateTime at})> notifications =
+      <({String uuid, List<int> value, DateTime at})>[];
   bool stopped = false;
 
   @override
   Future<void> advertise({
     required String deviceName,
-    required String serviceUuid,
-    required Map<String, String> characteristics,
+    required List<BleGattService> services,
   }) async {
     advertisements.add((
       deviceName: deviceName,
-      serviceUuid: serviceUuid,
-      characteristics: characteristics,
+      services: List<BleGattService>.of(services),
     ));
   }
 
   @override
   Future<void> notify(String characteristicUuid, List<int> value) async {
-    notifications.add((uuid: characteristicUuid, value: List<int>.of(value)));
+    notifications.add((
+      uuid: characteristicUuid,
+      value: List<int>.of(value),
+      at: DateTime.now(),
+    ));
   }
 
   @override
@@ -60,10 +54,15 @@ class FakeBleBackend implements BlePeripheralBackend {
   void disconnect(String centralId, {String? reason}) =>
       _events.add(BleCentralDisconnected(centralId: centralId, reason: reason));
 
-  void write(String centralId, List<int> value) => _events.add(
+  void write(
+    String centralId,
+    List<int> value, {
+    String? characteristicUuid,
+  }) =>
+      _events.add(
         BleCentralWrite(
           centralId: centralId,
-          characteristicUuid: BleGatt.hapticUuid,
+          characteristicUuid: characteristicUuid ?? BleGatt.hapticUuid,
           value: value,
         ),
       );
@@ -113,39 +112,84 @@ void main() {
       await unwired.dispose();
     });
 
-    test('advertises the GATT service and its characteristics', () {
+    test('advertises the specification service, and the SIG one beside it', () {
       expect(transport.hasBackend, isTrue);
       expect(transport.isRunning, isTrue);
       expect(backend.advertisements, hasLength(1));
 
-      final ({
-        String deviceName,
-        String serviceUuid,
-        Map<String, String> characteristics
-      }) advertisement = backend.advertisements.single;
+      final ({String deviceName, List<BleGattService> services}) advertisement =
+          backend.advertisements.single;
       expect(advertisement.deviceName, 'openzclick');
-      expect(advertisement.serviceUuid, BleGatt.serviceUuid);
       expect(
-        advertisement.characteristics.keys,
-        containsAll(
-            <String>['buttonState', 'deviceStatus', 'haptic', 'appInfo']),
+        advertisement.services.map((BleGattService s) => s.uuid),
+        <String>[
+          'd273f680-d548-419d-b9d1-fa0472345229',
+          '0000180a-0000-1000-8000-00805f9b34fb',
+        ],
       );
-      expect(advertisement.characteristics['buttonState'],
-          BleGatt.buttonStateUuid);
+
+      final BleGattService obc = advertisement.services.first;
+      expect(
+        obc.characteristics.map((BleGattCharacteristic c) => c.uuid),
+        <String>[
+          'd273f681-d548-419d-b9d1-fa0472345229',
+          'd273f682-d548-419d-b9d1-fa0472345229',
+          'd273f683-d548-419d-b9d1-fa0472345229',
+        ],
+      );
+      expect(
+        obc.characteristics[0].properties,
+        <BleProperty>{BleProperty.read, BleProperty.notify},
+      );
+      expect(
+        obc.characteristics[1].properties,
+        <BleProperty>{BleProperty.write},
+      );
+      expect(obc.characteristics[0].isReadable, isTrue);
+
+      final BleGattService info = advertisement.services[1];
+      expect(
+        info.characteristics.map((BleGattCharacteristic c) => c.uuid),
+        containsAll(<String>[
+          BleGatt.manufacturerNameUuid,
+          BleGatt.modelNumberUuid,
+          BleGatt.firmwareRevisionUuid,
+        ]),
+      );
+      expect(
+        String.fromCharCodes(info.characteristics[0].read!()),
+        'openzclick',
+      );
     });
 
-    test('notifies a button press when asked to emit', () async {
+    test('notifies a button press and its release on the buttons channel',
+        () async {
       await transport.emit(Action.shiftDown);
+      await transport.whenIdle();
 
       expect(backend.notifications, hasLength(1));
-      final ({String uuid, List<int> value}) first =
+      final ({String uuid, List<int> value, DateTime at}) first =
           backend.notifications.single;
       expect(first.uuid, BleGatt.buttonStateUuid);
       // 0x02 is the default button for Action.shiftDown.
       expect(first.value, <int>[0x01, 0x02, 0x01]);
 
       await transport.release(Action.shiftDown);
+      await transport.whenIdle();
       expect(backend.notifications.last.value, <int>[0x01, 0x02, 0x00]);
+    });
+
+    test('a read answers the button state currently held', () async {
+      expect(transport.buttonsFrame(), <int>[0x01]);
+
+      await transport.emit(Action.shiftUp);
+      await transport.whenIdle();
+      // 0x01 is the default button for Action.shiftUp.
+      expect(transport.buttonsFrame(), <int>[0x01, 0x01, 0x01]);
+
+      await transport.release(Action.shiftUp);
+      await transport.whenIdle();
+      expect(transport.buttonsFrame(), <int>[0x01]);
     });
 
     test('releases a press automatically when configured', () async {
@@ -157,12 +201,13 @@ void main() {
         backend: fast,
         keymap: Keymap.defaults('test-app'),
         autoRelease: const Duration(milliseconds: 30),
+        notificationInterval: const Duration(milliseconds: 5),
       );
       log = EventLog<TransportEvent>(auto.events);
       await auto.start();
 
       await auto.emit(Action.menu);
-      await Future<void>.delayed(const Duration(milliseconds: 120));
+      await Future<void>.delayed(const Duration(milliseconds: 150));
 
       expect(fast.notifications, hasLength(2));
       expect(fast.notifications.first.value.last, 1);
@@ -172,12 +217,45 @@ void main() {
       await fast.close();
     });
 
-    test('publishes the device status on its own characteristic', () async {
+    test('publishes the device status on the buttons channel too', () async {
       await transport.publishStatus(battery: 73, connected: true);
-      final ({String uuid, List<int> value}) last =
+      await transport.whenIdle();
+      final ({String uuid, List<int> value, DateTime at}) last =
           backend.notifications.single;
-      expect(last.uuid, BleGatt.deviceStatusUuid);
+      expect(last.uuid, BleGatt.buttonStateUuid);
       expect(last.value, <int>[0x02, 73, 0x01]);
+    });
+
+    test('spaces two notifications by the configured interval', () async {
+      await log.cancel();
+      await transport.dispose();
+
+      final FakeBleBackend spaced = FakeBleBackend();
+      final BlePeripheralTransport steady = BlePeripheralTransport(
+        backend: spaced,
+        keymap: Keymap.defaults('test-app'),
+        autoRelease: null,
+        notificationInterval: const Duration(milliseconds: 60),
+      );
+      log = EventLog<TransportEvent>(steady.events);
+      await steady.start();
+
+      steady.emit(Action.shiftUp);
+      steady.release(Action.shiftUp);
+      await steady.whenIdle();
+
+      expect(spaced.notifications, hasLength(2));
+      final Duration gap =
+          spaced.notifications[1].at.difference(spaced.notifications[0].at);
+      expect(
+        gap.inMilliseconds,
+        greaterThanOrEqualTo(50),
+        reason: 'Android drops a notification sent too close to the previous '
+            'one; the queue exists to prevent exactly that',
+      );
+
+      await steady.dispose();
+      await spaced.close();
     });
 
     test('reports a connected central and reassembles split writes', () async {
@@ -188,17 +266,25 @@ void main() {
       expect(transport.centralIds, <String>['central-1']);
 
       final List<int> frame = ButtonStateMessage(<int, int>{0x10: 1}).encode();
-      backend.write('central-1', frame.sublist(0, 1));
+      backend.write(
+        'central-1',
+        frame.sublist(0, 1),
+        characteristicUuid: BleGatt.buttonStateUuid,
+      );
       await log.expectNone<TransportActionReceived>();
 
-      backend.write('central-1', frame.sublist(1));
+      backend.write(
+        'central-1',
+        frame.sublist(1),
+        characteristicUuid: BleGatt.buttonStateUuid,
+      );
       final TransportActionReceived action =
           await log.next<TransportActionReceived>();
       expect(action.action, Action.navigateUp);
       expect(action.peerId, 'central-1');
     });
 
-    test('decodes several writes concatenated in one notification', () async {
+    test('decodes a haptic command and the application information', () async {
       backend.connect('central-1');
       await log.next<TransportConnected>();
 
@@ -213,7 +299,9 @@ void main() {
         supportedButtons: <int>[0x01],
       ).encode();
 
-      backend.write('central-1', <int>[...haptic, ...info]);
+      backend.write('central-1', haptic,
+          characteristicUuid: BleGatt.hapticUuid);
+      backend.write('central-1', info, characteristicUuid: BleGatt.appInfoUuid);
 
       final TransportMessageReceived first =
           await log.next<TransportMessageReceived>();
@@ -223,12 +311,36 @@ void main() {
       expect(second.message, isA<AppInfo>());
     });
 
+    test('a frame written to a channel that does not carry it is refused',
+        () async {
+      backend.connect('central-1');
+      await log.next<TransportConnected>();
+
+      final List<int> haptic = HapticMessage(
+        pattern: 1,
+        duration10ms: 1,
+        intensity: 10,
+      ).encode();
+      backend.write(
+        'central-1',
+        haptic,
+        characteristicUuid: BleGatt.appInfoUuid,
+      );
+
+      final TransportError error = await log.next<TransportError>();
+      expect(error.message, contains('does not carry it'));
+    });
+
     test('drops the buffer of a central that disconnects', () async {
       backend.connect('central-1');
       await log.next<TransportConnected>();
 
       final List<int> frame = ButtonStateMessage(<int, int>{0x10: 1}).encode();
-      backend.write('central-1', frame.sublist(0, 1));
+      backend.write(
+        'central-1',
+        frame.sublist(0, 1),
+        characteristicUuid: BleGatt.buttonStateUuid,
+      );
 
       backend.disconnect('central-1', reason: 'out of range');
       final TransportDisconnected gone =
@@ -239,7 +351,11 @@ void main() {
       // The partial frame is gone: reconnecting starts from a clean buffer.
       backend.connect('central-1');
       await log.next<TransportConnected>();
-      backend.write('central-1', frame.sublist(1));
+      backend.write(
+        'central-1',
+        frame.sublist(1),
+        characteristicUuid: BleGatt.buttonStateUuid,
+      );
       await log.expectNone<TransportActionReceived>();
     });
 
@@ -267,6 +383,45 @@ void main() {
           unbound.emit(Action.shiftUp), throwsA(isA<ArgumentError>()));
       await unbound.dispose();
       await other.close();
+    });
+  });
+
+  group('ButtonFrameBatcher', () {
+    test('two buttons changed together share one frame', () {
+      final ButtonFrameBatcher batcher = ButtonFrameBatcher()
+        ..set(0x01, 1)
+        ..set(0x02, 1);
+      expect(batcher.nextBatch(9), <int, int>{0x01: 1, 0x02: 1});
+      expect(batcher.nextBatch(9), isNull);
+    });
+
+    test('a press then a release of one button cannot share a frame', () {
+      final ButtonFrameBatcher batcher = ButtonFrameBatcher()
+        ..set(0x01, 1)
+        ..set(0x01, 0);
+      expect(batcher.nextBatch(9), <int, int>{0x01: 1});
+      expect(batcher.nextBatch(9), <int, int>{0x01: 0});
+    });
+
+    test('a repeated value is dropped, not sent twice', () {
+      final ButtonFrameBatcher batcher = ButtonFrameBatcher()
+        ..set(0x01, 1)
+        ..set(0x01, 1);
+      expect(batcher.nextBatch(9), <int, int>{0x01: 1});
+      expect(batcher.nextBatch(9), isNull);
+    });
+
+    test('a frame stops at nine buttons, the 20-byte limit', () {
+      final ButtonFrameBatcher batcher = ButtonFrameBatcher();
+      for (int id = 1; id <= 12; id++) {
+        batcher.set(id, 1);
+      }
+      final Map<int, int> first = batcher.nextBatch(9)!;
+      final Map<int, int> second = batcher.nextBatch(9)!;
+      expect(first, hasLength(9));
+      expect(second, hasLength(3));
+      expect(ButtonStateMessage(first).encode().length, lessThanOrEqualTo(20));
+      expect(ButtonStateMessage(second).encode().length, lessThanOrEqualTo(20));
     });
   });
 }
