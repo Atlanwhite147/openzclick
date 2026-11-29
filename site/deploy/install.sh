@@ -10,12 +10,25 @@ SRC=site
 
 sudo mkdir -p "$ROOT"
 sudo rsync -a --delete --exclude deploy --exclude README.md "$SRC"/ "$ROOT"/
+
+# Cache-busting: the stylesheet is served immutable for a year, so its URL must
+# carry the hash of its own bytes. Stamped on the deployed copy, never guessed.
+HASH=$(sha256sum "$ROOT/assets/css/style.css" | cut -c1-8)
+sudo python3 - "$ROOT/index.html" "$HASH" <<'PY'
+import re, sys
+path, h = sys.argv[1], sys.argv[2]
+s = open(path, encoding="utf-8").read()
+s = re.sub(r'(assets/css/style\.css)(\?v=[0-9a-f]+)?', r'\1?v=' + h, s)
+open(path, "w", encoding="utf-8").write(s)
+print("css stamped:", h)
+PY
+
 sudo chown -R www-data:www-data "$ROOT"
 
-if [ ! -L /etc/nginx/sites-enabled/openzclick ]; then
-  sudo cp "$SRC/deploy/nginx/openzclick.conf" /etc/nginx/sites-available/openzclick
-  sudo ln -sf /etc/nginx/sites-available/openzclick /etc/nginx/sites-enabled/openzclick
-fi
+# The vhost is copied on every deploy, so a change in this file is never left
+# behind in the repository while the server keeps the old one.
+sudo cp "$SRC/deploy/nginx/openzclick.conf" /etc/nginx/sites-available/openzclick
+sudo ln -sf /etc/nginx/sites-available/openzclick /etc/nginx/sites-enabled/openzclick
 
 sudo nginx -t
 sudo systemctl reload nginx

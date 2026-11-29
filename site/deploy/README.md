@@ -62,6 +62,19 @@ POST /zones/<zone>/dns_records
 {"type":"CNAME","name":"openzclick","content":"b3b55161-4264-40ea-a986-52a708306a29.cfargotunnel.com","proxied":true}
 ```
 
+## The stylesheet carries its own hash
+
+`install.sh` computes `sha256(assets/css/style.css)` truncated to eight
+characters and rewrites `assets/css/style.css?v=<hash>` in the deployed
+`index.html`. The origin serves CSS with `max-age=31536000, immutable`, so a
+change of byte gives a change of URL, and a browser or a CDN edge can never show
+an old stylesheet. The same stamp must be added by hand to any new stylesheet or
+script; `grep -o 'style\.css[^"]*' /var/www/openzclick/index.html` is the check.
+
+The zone setting `browser_cache_ttl` was set to `0` (respect the origin headers);
+before that, Cloudflare rewrote every `Cache-Control` to four hours and a version
+bump was the only way out.
+
 ## Checks
 
 ```sh
