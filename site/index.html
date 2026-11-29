@@ -241,7 +241,7 @@
 
     <details class="qa">
       <summary>Is this a reverse-engineered hack?</summary>
-      <p>No. The delivery side is the OpenBikeControl protocol, which MyWhoosh already listens for; its specification is MIT licensed and public. The Bluetooth side was measured on the hardware and reimplemented in Dart, without copying anyone's code. The protocol notes are in the repository.</p>
+      <p>No. The delivery side is the OpenBikeControl protocol, which MyWhoosh already listens for and whose specification is public and MIT licensed. The Bluetooth side was measured on the hardware and reimplemented in Dart, without copying anyone's code.</p>
     </details>
 
     <details class="qa">
@@ -256,7 +256,7 @@
 
     <details class="qa">
       <summary>Why is it free?</summary>
-      <p>Because there is nothing to pay for. No server, no account, no licence: the code runs on your machine. It is MIT licensed, so you can read it, change it, and ship your own version. Bugs go to the issue tracker.</p>
+      <p>Because there is nothing to pay for: no server, no account, no licence. The code runs on your machine and it is MIT licensed, so you can read it, change it and ship your own version. Bugs go to the issue tracker.</p>
     </details>
 
     <details class="qa">
@@ -266,9 +266,7 @@
 
     <details class="qa">
       <summary>How is this different from BikeControl?</summary>
-      <p>BikeControl is the reference application for OpenBikeControl, the protocol openzclick speaks. It is older, it covers more hardware, and if you own an unusual trainer it is probably the one that will recognise it.</p>
-      <p>Two differences matter here. BikeControl keeps a phone in the loop, where openzclick runs on the machine that already runs MyWhoosh. And its licence became non-commercial after its GPL-3.0 tag, while openzclick stays MIT, so another application can take the code without its own licence being affected.</p>
-      <p>If BikeControl already works for your setup, use it. This exists for the case where it does not.</p>
+      <p>BikeControl is a good tool, and it is older than this one. openzclick exists for a simpler goal: a solution that is genuinely free, open source, and available to everyone. That is the whole difference.</p>
     </details>
   </div>
 </section>
