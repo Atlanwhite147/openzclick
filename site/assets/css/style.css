@@ -11,6 +11,7 @@
   --ink:#11171B;
   --muted:#5D666F;
   --accent:#E8622C;
+  --accent-ink:#BB4411;
   --line:#E4DED3;
   --radius:22px;
   --shadow:0 22px 48px -32px rgba(17,23,27,.45), 0 2px 6px -2px rgba(17,23,27,.06);
@@ -49,15 +50,15 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
   font-family:inherit;font-weight:700;font-size:.88rem;letter-spacing:.05em;text-transform:uppercase;
   padding:17px 30px;border-radius:999px;text-decoration:none;border:2px solid transparent;
   transition:transform .16s ease, background-color .16s ease, color .16s ease, box-shadow .16s ease}
-.btn-solid{background:var(--accent);color:#fff;box-shadow:0 14px 26px -16px rgba(232,98,44,.9)}
-.btn-solid:hover{background:#D4521F;transform:translateY(-2px)}
+.btn-solid{background:var(--accent-ink);color:#fff;box-shadow:0 14px 26px -16px rgba(232,98,44,.9)}
+.btn-solid:hover{background:#9E390E;transform:translateY(-2px)}
 .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn-ghost:hover{border-color:var(--ink);transform:translateY(-2px)}
 .btn-sm{padding:12px 22px;font-size:.75rem}
 
 /* ---------- shared type ---------- */
 .eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 18px;
-  font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+  font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-ink)}
 .eyebrow .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
 .accent{color:var(--accent)}
 h1,h2,h3{margin:0;font-weight:900;letter-spacing:-.025em;line-height:1.02;text-transform:uppercase}
@@ -77,7 +78,7 @@ p{margin:0 0 1em}
 .lede{color:var(--muted);max-width:50ch;font-size:clamp(1rem,.5vw + .92rem,1.16rem)}
 .cta-row{display:flex;flex-wrap:wrap;gap:14px;margin:32px 0 18px}
 .fineprint{font-size:.84rem;color:var(--muted);margin:0}
-.fineprint a{color:var(--accent);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.fineprint a{color:var(--accent-ink);text-decoration-thickness:1.5px;text-underline-offset:3px}
 
 .hero-visual{position:relative;display:flex;justify-content:center;padding:18px 0}
 .ring{position:absolute;width:min(78%,420px);aspect-ratio:1;border:2px dashed var(--accent);border-radius:50%;opacity:.55;top:4%;right:6%}
@@ -126,12 +127,12 @@ p{margin:0 0 1em}
 .platform{display:flex;flex-direction:column}
 .plat-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .plat-head h3{font-size:1.3rem;font-weight:900;letter-spacing:-.01em}
-.tag{font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);
-  border:1px solid rgba(232,98,44,.4);border-radius:999px;padding:3px 9px}
+.tag{font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);
+  border:1px solid rgba(187,68,17,.4);border-radius:999px;padding:3px 9px}
 .file{margin:14px 0 14px;font-size:.85rem}
 .file code{display:inline-block;padding:.35em .6em;background:#F5F1E9;color:var(--ink)}
 .platform p:not(.file){color:var(--muted);font-size:.92rem;flex:1}
-.link-arrow{font-weight:700;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);text-decoration:none;
+.link-arrow{font-weight:700;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);text-decoration:none;
   display:inline-flex;align-items:center;gap:8px;margin-top:6px}
 .link-arrow::after{content:"\2192";transition:transform .16s ease}
 .link-arrow:hover::after{transform:translateX(4px)}
@@ -162,7 +163,7 @@ p{margin:0 0 1em}
 .section-source .eyebrow .dot{background:#F09A72}
 .section-source .accent{color:#F09A72}
 .section-source p{color:#B9C1C7;max-width:52ch}
-.section-source .btn-solid{background:var(--accent);color:#fff}
+.section-source .btn-solid{background:var(--accent);color:var(--ink)}
 .section-source .btn-ghost{color:#F4F1EB;border-color:rgba(244,241,235,.3)}
 .section-source .btn-ghost:hover{border-color:#F4F1EB}
 .source-grid{display:grid;grid-template-columns:1.1fr .75fr;gap:clamp(32px,5vw,72px);align-items:center}
