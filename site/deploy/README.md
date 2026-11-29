@@ -73,6 +73,26 @@ curl -sI https://openzclick.147.ovh/assets/css/style.css # 200, max-age
 A `530` or `1033` means the connector is down; `404` from Cloudflare means the
 ingress rule or the DNS record is missing.
 
+## A new subdomain resolves nowhere for a while: that is a negative cache, not a DNS bug
+
+A resolver that answered NXDOMAIN for the name *before* the record existed keeps
+that answer for the zone's SOA minimum (1800 s on `147.ovh`). Until it expires,
+`getent hosts` and the browser say the name does not exist, while the
+authoritative servers and any resolver that had not been asked yet return the CNAME.
+Diagnose without touching the configuration:
+
+```sh
+dig +short openzclick.147.ovh @raina.ns.cloudflare.com   # the truth
+dig +short openzclick.147.ovh @1.1.1.1                   # a public resolver
+dig openzclick.147.ovh @192.168.1.1 | grep -A2 AUTHORITY # the negative TTL left
+```
+
+On this LAN the router (`192.168.1.1`) forwards to the ISP resolvers, which is
+where the stale NXDOMAIN lives. Nothing to fix: wait for the SOA countdown, and
+check again. `9.9.9.9` answers `REFUSED` in France for legal reasons, so it is
+not a useful probe here.
+
+
 ## Caching: purge the edge after a deploy
 
 File names carry no fingerprint, so Cloudflare will happily serve an old
