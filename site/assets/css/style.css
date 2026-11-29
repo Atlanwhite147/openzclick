@@ -43,6 +43,11 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 .skip:focus{width:auto;height:auto;margin:0;padding:12px 18px;overflow:visible;
   clip-path:none;white-space:normal;left:12px;top:12px}
 
+/* L'en-tête reste collé en haut : une ancre doit s'arrêter sous lui, pas derrière.
+   64 px de barre sur mobile, 74 sur desktop, plus de l'air. */
+html{scroll-padding-top:96px}
+[id]{scroll-margin-top:96px}
+
 /* ---------- nav ---------- */
 .nav{position:sticky;top:0;z-index:50;background:rgba(251,250,247,.86);backdrop-filter:blur(12px);border-bottom:1px solid rgba(228,222,211,.7)}
 .nav-inner{display:flex;align-items:center;gap:clamp(16px,3vw,40px);min-height:74px}
