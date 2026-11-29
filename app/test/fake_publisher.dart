@@ -28,6 +28,12 @@ class FakePublisher implements PublisherPort {
   @override
   String? error;
 
+  /// What the interface shows about the order of browse and announcement.
+  ///
+  /// A test drives it instead of a socket.
+  @override
+  LateDiscovery discovery = LateDiscovery.noEvidence;
+
   @override
   int consoles = 0;
 

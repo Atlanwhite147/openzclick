@@ -103,6 +103,14 @@ class NetworkPublisher implements PublisherPort {
   @override
   String? error;
 
+  /// Order of the two events that explain a dead button.
+  final LateDiscoveryDetector _discovery = LateDiscoveryDetector();
+  MdnsQueryWatcher? _watcher;
+
+  /// Whether the game looked before the bridge was announced.
+  @override
+  LateDiscovery get discovery => _discovery.verdictAt(DateTime.now());
+
   /// Called whenever [running], [port], [peers] or [error] changes.
   @override
   void Function()? onChanged;
@@ -127,10 +135,16 @@ class NetworkPublisher implements PublisherPort {
     error = null;
     try {
       await AndroidMulticast.acquire();
+      // The watcher comes first: a browse that arrives while the announcement
+      // is being set up is exactly the case it has to attribute correctly.
+      await _startWatcher();
       await _transport.start();
       running = true;
       listeningPort = _transport.listeningPort;
       address = await _localAddress();
+      if (advertise) {
+        _discovery.published(DateTime.now());
+      }
     } catch (e) {
       running = false;
       listeningPort = null;
@@ -155,6 +169,8 @@ class NetworkPublisher implements PublisherPort {
   Future<void> stop() async {
     await _relay?.stop();
     await _transport.stop();
+    _discovery.stopped();
+    await _watcher?.stop();
     await AndroidMulticast.release();
     running = false;
     listeningPort = null;
@@ -272,7 +288,27 @@ class NetworkPublisher implements PublisherPort {
       await stop();
     }
     await _relay?.dispose();
+    await _watcher?.dispose();
+    _watcher = null;
     await _consoleActions.close();
+  }
+
+  /// Opens the mDNS watcher, and keeps the interface in step with its findings.
+  ///
+  /// A host that refuses the shared port gets no watcher: the detector then stays
+  /// silent rather than blaming the game for a browse nobody saw.
+  Future<void> _startWatcher() async {
+    if (!advertise) return;
+    if (_watcher != null) return;
+    final MdnsQueryWatcher watcher = MdnsQueryWatcher(
+      serviceType: '${MdnsTcpTransport.serviceType}.local',
+    );
+    _watcher = watcher;
+    watcher.browses.listen((DateTime at) {
+      _discovery.browse(at);
+      _notify();
+    });
+    await watcher.start();
   }
 }
 

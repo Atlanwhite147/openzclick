@@ -12,6 +12,7 @@ export 'ble_peripheral_transport.dart';
 export 'events.dart';
 export 'local_injection_transport.dart';
 export 'mdns_advertiser.dart';
+export 'mdns_query_watcher.dart';
 export 'mdns_tcp_transport.dart';
 export 'tcp_server.dart';
 export 'trainer_proxy.dart';

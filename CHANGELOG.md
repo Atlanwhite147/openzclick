@@ -14,6 +14,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- **The screen names the one case nobody could explain: MyWhoosh looked
+  before the bridge was there.** It browses for `_openbikecontrol._tcp` once,
+  at startup, and never again. The bridge now reads the mDNS traffic it already
+  answers, remembers when a browse arrived and when its own announcement began,
+  and when every browse came first it says so in the simple screen, with the
+  one action that helps: quit MyWhoosh and open it again. The measurement is a
+  wire observation; attributing the browse to the game is an inference, and the
+  card only appears when a browse was actually seen.
+
 ### Changed
 - Documentation no longer lists iOS as a supported platform. Supported platforms
   are Windows, macOS and Android: no iPhone has been tried with a real

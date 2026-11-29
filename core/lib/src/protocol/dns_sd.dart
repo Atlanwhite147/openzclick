@@ -225,6 +225,36 @@ abstract final class DnsReader {
     return out;
   }
 
+  /// Lists the questions of [data] as `name/type`.
+  ///
+  /// Used to recognise a browse on the wire: a training application that looks
+  /// for `_openbikecontrol._tcp` sends a PTR question and nothing else, so the
+  /// questions alone say who asked and for what. A malformed packet yields an
+  /// empty list rather than an exception: it comes from the network.
+  static List<({String name, int type})> questions(Uint8List data) {
+    if (data.length < 12) return const <({String name, int type})>[];
+    final int questionCount = (data[4] << 8) | data[5];
+    int offset = 12;
+    final List<({String name, int type})> out = <({String name, int type})>[];
+    for (int index = 0; index < questionCount; index++) {
+      if (offset >= data.length) break;
+      final ({String name, int next}) question;
+      try {
+        question = _name(data, offset);
+      } catch (_) {
+        // A label pointing past the end of the packet: the packet came from the
+        // network and says nothing usable.
+        break;
+      }
+      offset = question.next;
+      if (offset + 4 > data.length) break;
+      final int type = (data[offset] << 8) | data[offset + 1];
+      offset += 4;
+      out.add((name: question.name, type: type));
+    }
+    return out;
+  }
+
   static ({String name, int next}) _name(Uint8List data, int offset) {
     final StringBuffer buffer = StringBuffer();
     int index = offset;

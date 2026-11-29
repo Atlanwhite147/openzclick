@@ -34,6 +34,13 @@ abstract interface class PublisherPort {
   /// Last fault, `null` when the last operation succeeded.
   String? get error;
 
+  /// Whether the application looked for the bridge before it was announced.
+  ///
+  /// See `LateDiscoveryDetector`: a game that browses once at startup and finds
+  /// nothing keeps its button dead, and saying so is the only help the bridge
+  /// can offer.
+  LateDiscovery get discovery;
+
   /// Starts announcing and listening.
   Future<void> start();
 

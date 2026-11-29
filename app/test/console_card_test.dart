@@ -36,6 +36,9 @@ class RunningBridge implements PublisherPort {
   String? error;
 
   @override
+  LateDiscovery discovery = LateDiscovery.noEvidence;
+
+  @override
   int consoles = 0;
 
   @override

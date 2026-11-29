@@ -13,6 +13,7 @@
 library;
 
 import 'package:flutter/material.dart' hide Action;
+import 'package:openzclick_core/openzclick_core.dart' show LateDiscovery;
 
 import '../../ble/controller_connection.dart';
 import '../../platform/training_app_launcher.dart';
@@ -121,6 +122,38 @@ class _SimpleScreenState extends State<SimpleScreen> {
             if (link.needsUnlock) ...<Widget>[
               const SizedBox(height: 10),
               Text(_clickHint),
+            ],
+            if (!live &&
+                state.publisher.discovery ==
+                    LateDiscovery.askedTooEarly) ...<Widget>[
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      const Text('MyWhoosh was started before the bridge.'),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'It looks for the bridge once, when it starts. Quit '
+                        'MyWhoosh, then open it again.',
+                      ),
+                      if (TrainingAppLauncher.supported) ...<Widget>[
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: OutlinedButton.icon(
+                            onPressed: () => _openMyWhoosh(context),
+                            icon: const Icon(Icons.open_in_new),
+                            label: const Text('Open MyWhoosh'),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
             ],
             const SizedBox(height: 22),
             // The one action. Its label says what the press will do, so a rider
