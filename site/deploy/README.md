@@ -67,8 +67,26 @@ POST /zones/<zone>/dns_records
 ```sh
 curl -sI https://openzclick.147.ovh/                     # 200, text/html
 curl -s  https://openzclick.147.ovh/ | grep -c MyWhoosh  # > 0
-curl -sI https://openzclick.147.ovh/assets/css/style.css # 200, max-age=2592000
+curl -sI https://openzclick.147.ovh/assets/css/style.css # 200, max-age
 ```
 
 A `530` or `1033` means the connector is down; `404` from Cloudflare means the
 ingress rule or the DNS record is missing.
+
+## Caching: purge the edge after a deploy
+
+File names carry no fingerprint, so Cloudflare will happily serve an old
+`style.css` after a change. Two things to know:
+
+- the zone's **Browser Cache TTL** (Cache → Configuration) is set to 4 hours and
+  overrides the origin's `max-age`, so the browser keeps an asset that long;
+- after deploying, purge the two URLs before checking:
+
+```sh
+POST /zones/bfcfdeb10d3b4e890baaa99565579b0b/purge_cache
+{"files":["https://openzclick.147.ovh/","https://openzclick.147.ovh/assets/css/style.css"]}
+```
+
+The HTML is `DYNAMIC` at the edge (5 min at the origin), so it refreshes on its
+own; the assets are what need the purge.
+
