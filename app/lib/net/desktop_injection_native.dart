@@ -13,14 +13,15 @@ library;
 import 'dart:io' show Platform;
 
 import 'desktop_injection_port.dart';
+import 'macos_injection.dart';
 import 'windows_focus.dart';
 import 'windows_injection.dart';
 import 'x11_injection.dart';
 
 /// Returns the backend of the current host, `null` where there is none.
 ///
-/// macOS has no backend yet: returning `null` keeps the injection switch
-/// disabled, with an honest reason, instead of failing on the first press.
+/// macOS posts `CGEvent`s once the rider has granted Accessibility; the
+/// permission is asked on the first press, so the switch is usable before it.
 DesktopInjection? createDesktopInjection() {
   if (Platform.isLinux) {
     final X11Injection injector = X11Injection();
@@ -38,6 +39,9 @@ DesktopInjection? createDesktopInjection() {
       // the training application: see docs/injection.md.
       focuser: WindowsWindowFocuser(),
     );
+  }
+  if (Platform.isMacOS) {
+    return DesktopInjection(injector: MacosInjection());
   }
   return null;
 }

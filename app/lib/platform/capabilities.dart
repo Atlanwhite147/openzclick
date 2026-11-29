@@ -17,6 +17,9 @@ abstract final class Capabilities {
   /// True on Linux.
   static bool get isLinux => defaultTargetPlatform == TargetPlatform.linux;
 
+  /// True on macOS.
+  static bool get isMacOS => defaultTargetPlatform == TargetPlatform.macOS;
+
   /// True when the host can announce a service over mDNS.
   ///
   /// iOS is not excluded any more: its system publisher (`NetService`) emits the
@@ -31,7 +34,10 @@ abstract final class Capabilities {
   static bool get canPublish => true;
 
   /// True when the host can synthesise input for another application.
-  static bool get canInject => isAndroid || isLinux;
+  ///
+  /// macOS is in: `CGEvent` posts a key into whatever application owns the
+  /// focus, once the rider has granted the Accessibility permission.
+  static bool get canInject => isAndroid || isLinux || isMacOS;
 
   /// True when this host synthesises the resistance itself instead of passing
   /// button presses to an application that does its own virtual shifting.

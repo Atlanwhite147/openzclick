@@ -16,8 +16,8 @@ and the multicast entitlement below is still missing.
 | Belongs to you, no account | ✅ | ✅ | ✅ | ✅ | ⚠️ unverified on an iPhone |
 | mDNS announcement + TCP server | ✅ | ✅ | ✅ | ✅ | ⚠️ the announcement is implemented through the system Bonjour publisher, no entitlement involved; never measured on an iPhone |
 | Drive the bridge from a phone | ✅ | ✅ | ✅ | ✅ | ✅ console only, in a browser |
-| Keyboard injection (no protocol support) | ✅ `SendInput` | ✅ X11 | ❌ | - | - |
-| Tap injection (on-screen controls) | ❌ | ❌ | ❌ | ✅ accessibility service | ❌ |
+| Keyboard injection (no protocol support) | ✅ `SendInput` | ✅ X11 | ⚠️ `CGEvent`, not measured on a Mac | - | - |
+| Tap injection (on-screen controls) | ❌ | ❌ | ⚠️ `CGEvent`, not measured on a Mac | ✅ accessibility service | ❌ |
 | Bluetooth controller (GATT peripheral) | ❌ | ❌ | ❌ | ⚠️ written and compiled, never measured against an application | ❌ |
 | Become the trainer (FTMS peripheral) | ❌ | ❌ | ❌ | ❌ | ❌ |
 

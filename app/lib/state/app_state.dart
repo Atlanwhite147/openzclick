@@ -12,6 +12,7 @@ import '../net/peripheral_publisher.dart';
 import '../net/publisher.dart';
 import '../platform/android_keepalive.dart';
 import '../platform/capabilities.dart';
+import '../platform/menu_bar.dart';
 import '../settings/display_mode.dart';
 import '../settings/settings_store.dart';
 
@@ -184,6 +185,7 @@ class AppState extends ChangeNotifier {
     // name would otherwise shadow the field.
     this.publisher.onChanged = () {
       _syncKeepAlive();
+      _syncMenuBar();
       notifyListeners();
     };
     injection.onChanged = () {
@@ -204,6 +206,26 @@ class AppState extends ChangeNotifier {
     // A console is an input like any other: its buttons take exactly the same
     // path as the ones of the physical controller.
     _consoleSubscription = this.publisher.consoleActions.listen(_onAction);
+
+    // The macOS menu bar shows the state and starts or stops the bridge.
+    menuBar.listen(togglePublishing);
+    _syncMenuBar();
+  }
+
+  /// Wire to the macOS menu bar; a no-op on every other host.
+  final MacMenuBar menuBar = MacMenuBar();
+
+  /// Tells the macOS menu bar what the bridge is doing.
+  ///
+  /// A no-op everywhere else, so no caller needs a platform test.
+  void _syncMenuBar() {
+    unawaited(
+      menuBar.report(
+        running: publisher.running,
+        connected: publisher.peers > 0,
+        detail: publisher.peers > 1 ? '${publisher.peers} applications' : '',
+      ),
+    );
   }
 
   /// Battery of the pod in use, and the one warning that follows it.
@@ -247,7 +269,8 @@ class AppState extends ChangeNotifier {
   /// definition — the training one is in front. Android only; elsewhere this is
   /// a no-op, which is why the decision lives here rather than in the platform.
   void _syncKeepAlive() {
-    final bool wanted = controller.status == ControllerStatus.ready ||
+    final bool wanted =
+        controller.status == ControllerStatus.ready ||
         publisher.running ||
         peripheral.running;
     if (wanted == _keepAliveOn) return;
@@ -338,6 +361,7 @@ class AppState extends ChangeNotifier {
     } else {
       await publisher.start();
     }
+    _syncMenuBar();
     _persist();
     notifyListeners();
   }

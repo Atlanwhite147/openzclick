@@ -39,6 +39,13 @@ All notable changes to this project are documented here. The format follows [Kee
   because it must own the port, and this one is already open in Dart. What
   remains unproven is whether a game on another device connects to an iPhone
   that announces: nothing has been measured on an iPhone.
+- **A menu bar item on macOS, and keyboard injection with `CGEvent`.** The
+  application keeps running when its window closes, shows the bridge state in the
+  menu bar and starts or stops it from there. Keys and clicks are posted as
+  `CGEvent`s once the rider grants the Accessibility permission, which the first
+  press asks for. The macOS build is no longer sandboxed, because a sandboxed
+  application cannot be granted that permission. Unit-tested against a mocked
+  channel; not measured on a Mac.
 
 ### Changed
 - Documentation no longer lists iOS as a supported platform. Supported platforms
