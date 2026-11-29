@@ -23,6 +23,7 @@
     </a>
     <nav aria-label="Main">
       <a href="#how">How it works</a>
+      <a href="#watch">Video</a>
       <a href="#limits">What works</a>
       <a href="#platforms">Platforms</a>
       <a href="#faq">FAQ</a>
@@ -53,7 +54,7 @@
     <div class="hero-visual">
       <div class="ring" aria-hidden="true"></div>
       <figure class="shot shot-phone">
-        <img src="assets/img/hero-riding.webp" width="520" height="647" alt="openzclick on a phone, showing MyWhoosh connected, the Riding state and the controller battery at 78 percent.">
+        <img src="assets/img/hero-riding.webp" width="520" height="584" alt="openzclick on a phone, showing MyWhoosh connected, the Riding state and the controller battery at 78 percent.">
       </figure>
     </div>
   </div>
@@ -88,6 +89,28 @@
   </div>
 </section>
 
+<!-- SEE IT WORK -->
+<section class="section" id="watch">
+  <div class="wrap">
+    <p class="eyebrow"><span class="dot"></span>Windows, start to first gear change</p>
+    <h2>See it <span class="accent">work</span></h2>
+    <p class="section-lede">The installer, the pod, MyWhoosh and the first shift, in one take. No commentary, no account, nothing to install before you watch.</p>
+    <figure class="video">
+      <video controls preload="metadata" playsinline width="1280" height="720"
+             poster="media/tuto-windows-poster.webp"
+             aria-label="Screen recording: installing openzclick on Windows, pairing the Zwift Click, opening MyWhoosh and changing gear.">
+        <source src="media/tuto-windows.mp4" type="video/mp4">
+        <p class="video-fallback">Your browser will not play this file.
+          <a href="https://github.com/Atlanwhite147/openzclick/releases/latest/download/openzclick-tuto-windows-1080p.mp4">Download the video from GitHub</a>.</p>
+      </video>
+      <figcaption>
+        Windows, recorded end to end.
+        <a class="link-arrow" href="https://github.com/Atlanwhite147/openzclick/releases/latest/download/openzclick-tuto-windows-1080p.mp4" rel="noopener">Watch on GitHub</a>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
 <!-- WHAT IT DOES -->
 <section class="section section-alt" id="what">
   <div class="wrap split">
@@ -97,14 +120,14 @@
       <p>MyWhoosh listens for a controller on the local network. A Zwift Click speaks Bluetooth, and only to the machine that pairs with it. openzclick stands in the middle: it speaks Bluetooth on one side and the OpenBikeControl protocol on the other, on the same computer as MyWhoosh.</p>
       <ul class="ticks">
         <li>Gear up and gear down from the Click's two buttons</li>
-        <li>Controller battery, connection state and a device report you can copy</li>
-        <li>A simple screen for riding, an advanced one with the gear ladder and a bench</li>
+        <li>Controller battery and connection state, on the same screen as the button that starts the ride</li>
+        <li>A report you can copy when something does not answer, so a question comes with what is needed to answer it</li>
         <li>No account, no cloud, no telemetry: everything stays on your machine</li>
       </ul>
     </div>
     <figure class="shot shot-phone shot-frame">
-      <img src="assets/img/gear-ladder.webp" width="520" height="909" alt="openzclick in advanced mode showing the gear ladder at gear 6 of 12, with shift up and shift down buttons." loading="lazy">
-      <figcaption>Advanced mode: the gear ladder, and the same two buttons.</figcaption>
+      <img src="assets/img/app-ready.webp" width="520" height="557" alt="openzclick waiting for MyWhoosh, with one orange button to pair the controller and one to start the ride." loading="lazy">
+      <figcaption>Before a ride: one button to pair, one to start, and the state in between.</figcaption>
     </figure>
   </div>
 </section>
@@ -123,13 +146,13 @@
           <li><b>Windows</b> is the tested path: installer, then ride. It was exercised on a real Click and a real trainer.</li>
           <li><b>macOS and Android</b> run the same code. macOS needs one Gatekeeper approval and Bluetooth permission again after each update; Android needs the APK side-loaded.</li>
           <li><b>The Click itself:</b> both pods, buttons, battery level, and a first pairing that survives a sleeping pod.</li>
-          <li><b>The console:</b> any phone or tablet on the same network can open the bridge's address in a browser and drive it.</li>
+          <li><b>Help without a manual:</b> the first start walks you through four steps and can be skipped, and a copyable device report goes with any question.</li>
         </ul>
       </article>
       <article class="card card-gap">
         <h3>Not there yet</h3>
         <ul class="crosses">
-          <li><b>iPhone is not supported.</b> The build exists, but no iPhone has ever been tried with a real controller, and Apple has not granted the multicast entitlement the bridge needs to announce itself. An iPhone still works as a console, in the browser.</li>
+          <li><b>iPhone is not supported.</b> The build exists, but no iPhone has ever been tried with a real controller, and Apple has not granted the multicast entitlement the bridge needs to announce itself. Nothing was measured there.</li>
           <li><b>The left pod of a pair</b> has only been checked on the right one.</li>
           <li><b>Becoming the trainer</b> itself, so that any app sees a smart trainer, is not written yet.</li>
           <li><b>Keyboard and tap fallbacks</b> exist per platform but are the rough edge of the project.</li>
@@ -164,15 +187,19 @@
       <article class="card platform">
         <div class="plat-head"><h3>Android</h3><span class="tag">a few clicks</span></div>
         <p class="file"><code>app-release.apk</code></p>
-        <p>Download the APK and open it. Android asks you to allow installs from this source once, then installs normally. Useful on a tablet on the handlebars, or as the console next to the bike.</p>
+        <p>Download the APK and open it. Android asks you to allow installs from this source once, then installs normally. Useful on a tablet next to the bike.</p>
         <a class="link-arrow" href="https://github.com/Atlanwhite147/openzclick/releases/latest" rel="noopener">Get the APK</a>
       </article>
     </div>
 
-    <figure class="shot shot-wide">
-      <img src="assets/img/desktop.webp" width="1100" height="395" alt="openzclick on a desktop browser: MyWhoosh connected, Riding, and the two help sections collapsed." loading="lazy">
-      <figcaption>The desktop app and the browser console are the same screen.</figcaption>
+    <figure class="shot shot-phone shot-frame shot-start">
+      <img src="assets/img/first-start.webp" width="520" height="881" alt="The openzclick first start on a phone: wake the pod, pair the controller, four steps with a Skip link." loading="lazy">
+      <figcaption>First start: four steps, or Skip and pair from the main screen.</figcaption>
     </figure>
+
+    <aside class="note" aria-label="Project status">
+      <p>openzclick is young. It has been tested on one Click v2 and two machines, and iOS is not ready. If you ride with it, a report of what your hardware actually does is the most useful thing you can give: <a href="https://github.com/Atlanwhite147/openzclick/issues" rel="noopener">open an issue</a>, or read <a href="https://github.com/Atlanwhite147/openzclick/blob/main/CONTRIBUTING.md" rel="noopener">CONTRIBUTING</a>. Issues and pull requests are read.</p>
+    </aside>
   </div>
 </section>
 
@@ -219,7 +246,7 @@
 
     <details class="qa">
       <summary>Do I need to keep the app open during the ride?</summary>
-      <p>Yes. openzclick is the bridge: close it and the buttons go quiet. You can close the browser tab if you opened the console elsewhere, the app on the PC keeps running.</p>
+      <p>Yes. openzclick is the bridge: close it and the buttons go quiet.</p>
     </details>
 
     <details class="qa">
@@ -234,7 +261,14 @@
 
     <details class="qa">
       <summary>Will it ever run on an iPhone?</summary>
-      <p>Only if Apple grants the multicast entitlement, which it has not. Until then an iPhone is a console, not a bridge: it opens the address the app shows and drives it from Safari.</p>
+      <p>Only if Apple grants the multicast entitlement, which it has not. Until then an iPhone is not a bridge: nothing was measured on one.</p>
+    </details>
+
+    <details class="qa">
+      <summary>How is this different from BikeControl?</summary>
+      <p>BikeControl is the reference application for OpenBikeControl, the protocol openzclick speaks. It is older, it covers more hardware, and if you own an unusual trainer it is probably the one that will recognise it.</p>
+      <p>Two differences matter here. BikeControl keeps a phone in the loop, where openzclick runs on the machine that already runs MyWhoosh. And its licence became non-commercial after its GPL-3.0 tag, while openzclick stays MIT, so another application can take the code without its own licence being affected.</p>
+      <p>If BikeControl already works for your setup, use it. This exists for the case where it does not.</p>
     </details>
   </div>
 </section>

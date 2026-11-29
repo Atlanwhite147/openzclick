@@ -73,6 +73,23 @@ curl -sI https://openzclick.147.ovh/assets/css/style.css # 200, max-age
 A `530` or `1033` means the connector is down; `404` from Cloudflare means the
 ingress rule or the DNS record is missing.
 
+## The tutorial video: a stable name, so the HTML never changes
+
+`media/tuto-windows.mp4` and `media/tuto-windows-poster.webp` are served by the
+site and referenced by those fixed paths. A new render is dropped in by
+overwriting the two files, without touching `index.html`.
+
+```sh
+cp new-tutorial.mp4   site/media/tuto-windows.mp4
+cp new-poster.webp    site/media/tuto-windows-poster.webp
+sh site/deploy/install.sh
+# then purge /media/tuto-windows.mp4 and /media/tuto-windows-poster.webp
+```
+
+Constraints for the file: H.264 + AAC in MP4, `-movflags +faststart` so playback
+starts before the 2 MB are downloaded, a 16:9 poster at 1280×720, and **no
+Advanced-mode screen anywhere in the edit**.
+
 ## A new subdomain resolves nowhere for a while: that is a negative cache, not a DNS bug
 
 A resolver that answered NXDOMAIN for the name *before* the record existed keeps

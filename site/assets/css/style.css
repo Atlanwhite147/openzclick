@@ -141,6 +141,24 @@ p{margin:0 0 1em}
   border:1px solid rgba(228,222,211,.9);box-shadow:var(--shadow)}
 .shot-wide figcaption{font-size:.78rem;color:var(--muted);padding:12px 18px 14px;border-top:1px solid var(--line)}
 
+.shot-start{width:min(100%,300px);margin-top:clamp(34px,4vw,48px)}
+
+/* ---------- video ---------- */
+.video{margin:clamp(34px,4vw,48px) 0 0;border-radius:var(--radius);overflow:hidden;background:#11171B;
+  border:1px solid rgba(228,222,211,.9);box-shadow:var(--shadow)}
+.video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#11171B}
+.video figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;
+  font-size:.8rem;color:var(--muted);padding:13px 18px;border-top:1px solid var(--line);background:var(--surface)}
+.video .link-arrow{margin-top:0}
+.video-fallback{color:#F4F1EB;padding:18px;margin:0;font-size:.9rem}
+.video-fallback a{color:#F09A72}
+
+/* ---------- quiet note ---------- */
+.note{max-width:880px;margin:clamp(34px,4vw,46px) auto 0;padding:20px 24px;
+  background:#FBF7F0;border:1px solid var(--line);border-radius:16px}
+.note p{margin:0;font-size:.9rem;line-height:1.6;color:var(--muted)}
+.note a{color:var(--accent-ink);text-underline-offset:3px}
+
 /* ---------- faq ---------- */
 .qa{background:var(--surface);border:1px solid rgba(228,222,211,.85);border-radius:16px;padding:0 24px;
   margin-top:14px;box-shadow:0 14px 30px -30px rgba(17,23,27,.6)}
