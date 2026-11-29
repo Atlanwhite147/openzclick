@@ -22,7 +22,7 @@ subscription, no cable, no driver.
 
 [![openzclick on Windows at the end of the install: MyWhoosh connected, the Riding state, the controller battery](docs/tuto-windows.jpg)](https://github.com/Atlanwhite147/openzclick/releases/latest/download/openzclick-tuto-windows-1080p.mp4)
 
-[Watch the 80 second tutorial (MP4)](https://github.com/Atlanwhite147/openzclick/releases/latest/download/openzclick-tuto-windows-1080p.mp4),
+[Watch the 70 second tutorial (MP4)](https://github.com/Atlanwhite147/openzclick/releases/latest/download/openzclick-tuto-windows-1080p.mp4),
 from the installer to the first gear change, with English subtitles.
 
 ## Windows, the easy way
