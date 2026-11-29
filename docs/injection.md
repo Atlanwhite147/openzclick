@@ -9,8 +9,8 @@ Some applications accept neither the network protocol nor a Bluetooth controller
 | Linux, X11 | yes, through XTest (`libXtst`) | yes, motion and left click | implemented, verified |
 | Android | no (the platform forbids it) | yes, through the accessibility service | implemented, verified |
 | Windows | yes, through `SendInput` (`user32.dll`) | yes, cursor move and left click | implemented, measured on one machine: the keys arrive in a window that does not own the application; whether a training application accepts them is unverified (`#measured-on-windows`) |
-| macOS | no | no | **needs a contributor** |
-| iOS | no | no | impossible, iOS has no synthetic input. Not a supported platform: no real hardware run, and no multicast entitlement |
+| macOS | yes, through `CGEvent` (`MacKeyInjection`, in the runner) | yes, cursor move and left click | implemented, **not measured on a Mac**: needs the Accessibility permission, which macOS refuses to grant to a sandboxed application, so the macOS build is no longer sandboxed |
+| iOS | no | no | impossible, iOS has no synthetic input. Not a supported platform: no real hardware run. The announcement itself is no longer blocked by the multicast entitlement |
 
 ## The Linux implementation
 
@@ -116,17 +116,31 @@ The same run also showed what a missing Windows component costs: MyWhoosh asks f
 
 The alternative, raised in the same review, is to emulate a device rather than inject: a virtual gamepad through ViGEm on Windows, `IOHIDUserDevice` on macOS. Training applications already support controllers, so a virtual pad lands on well trodden ground and needs no accessibility permission on macOS. It was not taken here for one reason: ViGEm needs a signed kernel driver installed on the rider's machine, and the promise of this project is that there is nothing to install beyond the application itself. If measurement shows the injector is ignored by the applications riders actually use, that trade changes and this paragraph becomes the plan.
 
-## Writing the macOS port
+## The macOS implementation
 
-The contract is one small interface, `KeyInjector`, with two methods. A port is a single file plus a line in `AppState`:
+`app/lib/net/macos_injection.dart` implements the same [KeyInjector] contract
+over a channel; the events are built and posted by `MacKeyInjection` in
+`app/macos/Runner/AppDelegate.swift`, because `CGEvent` is an Objective-C API.
 
-- **macOS**: `CGEventCreateKeyboardEvent` and `CGEventPost`, which requires the accessibility permission in System Settings, granted by the user to the application.
+- `pressKey(name)` maps the key name to a US-layout virtual key code and posts a
+  key down and a key up at the HID event tap.
+- `tapAt(x, y)` converts the fraction of the screen the interface stores into a
+  screen point, then posts a left click.
+- Both check `AXIsProcessTrusted` first. Without the permission macOS drops the
+  event without an error, so the call asks the system once (which opens the
+  Accessibility pane) and answers a channel error the interface shows.
 
-Constraints that keep the port mergeable:
+Two consequences worth knowing before touching this port:
 
-1. Load the system library at runtime, never link against it at build time.
-2. Return a clear error when the platform refuses, instead of failing silently.
-3. Add a unit test with `MemoryKeyInjector` for the routing, and describe in the pull request how you verified the real injection.
+1. **The application is not sandboxed any more** (`app/macos/Runner/*.entitlements`).
+   A sandboxed application cannot be granted Accessibility, so injection and the
+   sandbox are mutually exclusive, and the distribution is a zip, not the App
+   Store.
+2. **Nothing here has been measured on a Mac.** The build compiles and the wire
+   is unit-tested against a mocked channel; whether MyWhoosh accepts the keys,
+   and whether the permission survives a rebuild, are the two measurements
+   openzclick still owes. `docs/platforms.md` says so too, and the README must
+   not say otherwise until a run exists.
 
 ## Why not a Bluetooth HID keyboard
 

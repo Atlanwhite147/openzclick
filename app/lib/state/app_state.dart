@@ -8,9 +8,13 @@ import '../net/android_injection.dart';
 import '../net/desktop_injection.dart';
 import '../net/injection_publisher.dart';
 import '../net/key_profiles.dart';
+import '../net/peripheral_publisher.dart';
 import '../net/publisher.dart';
 import '../platform/android_keepalive.dart';
 import '../platform/capabilities.dart';
+import '../platform/menu_bar.dart';
+import '../platform/update_check.dart';
+import '../platform/version.dart';
 import '../settings/display_mode.dart';
 import '../settings/settings_store.dart';
 
@@ -36,9 +40,11 @@ class AppState extends ChangeNotifier {
 
   /// Publication towards a training application.
   ///
-  /// iOS cannot announce a service without Apple's multicast entitlement, so
-  /// the publisher only listens there and the address is shown to the user. A
-  /// browser cannot publish at all: it becomes the console of a bridge instead.
+  /// iOS is not a supported platform, but it is no longer blocked by Apple's
+  /// multicast entitlement: the system publisher announces for the application.
+  /// The capability stays on, and the interface says out loud that the platform
+  /// is unsupported and unmeasured. A browser cannot publish at all: it becomes
+  /// the console of a bridge instead.
   ///
   /// A caller may supply one, which is how the console paths are tested without
   /// a network.
@@ -62,6 +68,12 @@ class AppState extends ChangeNotifier {
   /// Application whose shortcuts are injected, `mywhoosh` until the rider says
   /// otherwise.
   String _keyProfileId = 'mywhoosh';
+
+  /// Bluetooth peripheral: the second way out, for the applications that look
+  /// for a controller over Bluetooth instead of over the network.
+  late final PeripheralPublisher peripheral = PeripheralPublisher(
+    keymap: keymap,
+  );
 
   /// Profile in use.
   KeyProfile get keyProfile => keyProfileById(_keyProfileId);
@@ -166,7 +178,9 @@ class AppState extends ChangeNotifier {
     GearProfile? profile,
     Duration? doubleTapWindow,
     PublisherPort? publisher,
+    UpdateChecker? updates,
   }) : _publisherOverride = publisher,
+       _updatesOverride = updates,
        engine = GearEngine(
          profile: profile ?? GearProfile.road12,
          initialGear: 5,
@@ -177,12 +191,18 @@ class AppState extends ChangeNotifier {
     // name would otherwise shadow the field.
     this.publisher.onChanged = () {
       _syncKeepAlive();
+      _syncMenuBar();
       notifyListeners();
     };
     injection.onChanged = () {
       _persist();
       notifyListeners();
     };
+    peripheral.onChanged = () {
+      _syncKeepAlive();
+      notifyListeners();
+    };
+    peripheral.actions.listen(_onAction);
     gestures = ButtonGestureDetector(
       onAction: _onAction,
       doubleTapWindow: doubleTapWindow ?? const Duration(milliseconds: 320),
@@ -192,6 +212,51 @@ class AppState extends ChangeNotifier {
     // A console is an input like any other: its buttons take exactly the same
     // path as the ones of the physical controller.
     _consoleSubscription = this.publisher.consoleActions.listen(_onAction);
+
+    // The macOS menu bar shows the state and starts or stops the bridge.
+    menuBar.listen(togglePublishing);
+    _syncMenuBar();
+  }
+
+  /// Wire to the macOS menu bar; a no-op on every other host.
+  final MacMenuBar menuBar = MacMenuBar();
+
+  /// The update check: one anonymous file, once a day, never in the way.
+  ///
+  /// [UpdateChecker] is injected by the tests, which is how the network and the
+  /// clock stay out of the suite.
+  late final UpdateChecker updates =
+      _updatesOverride ??
+      UpdateChecker(installed: ReleaseVersion.parse(appVersion)!);
+
+  final UpdateChecker? _updatesOverride;
+
+  /// True when the download page publishes a newer release than this build.
+  bool get updateAvailable => updates.isAvailable;
+
+  /// Version the download page publishes, `null` when it is not newer.
+  String? get updateVersion => updates.decision.latest?.toString();
+
+  /// Runs an update check and refreshes the interface with its conclusion.
+  ///
+  /// Called after the first frame on a real launch, and by the Advanced screen's
+  /// button. A failure changes nothing on screen: see `UpdateChecker`.
+  Future<void> checkForUpdates({bool force = false}) async {
+    await updates.check(force: force);
+    notifyListeners();
+  }
+
+  /// Tells the macOS menu bar what the bridge is doing.
+  ///
+  /// A no-op everywhere else, so no caller needs a platform test.
+  void _syncMenuBar() {
+    unawaited(
+      menuBar.report(
+        running: publisher.running,
+        connected: publisher.peers > 0,
+        detail: publisher.peers > 1 ? '${publisher.peers} applications' : '',
+      ),
+    );
   }
 
   /// Battery of the pod in use, and the one warning that follows it.
@@ -236,7 +301,9 @@ class AppState extends ChangeNotifier {
   /// a no-op, which is why the decision lives here rather than in the platform.
   void _syncKeepAlive() {
     final bool wanted =
-        controller.status == ControllerStatus.ready || publisher.running;
+        controller.status == ControllerStatus.ready ||
+        publisher.running ||
+        peripheral.running;
     if (wanted == _keepAliveOn) return;
     _keepAliveOn = wanted;
     if (wanted) {
@@ -261,6 +328,7 @@ class AppState extends ChangeNotifier {
       case Action.steerRight:
         await publisher.publish(action);
         await injection.publish(action);
+        await peripheral.publish(action);
         notifyListeners();
       default:
         notifyListeners();
@@ -281,6 +349,7 @@ class AppState extends ChangeNotifier {
   Future<void> sendDirection(Action action) async {
     lastAction = action;
     await publisher.publish(action);
+    await peripheral.publish(action);
     await injection.publish(action);
     notifyListeners();
   }
@@ -306,6 +375,16 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Starts or stops the Bluetooth peripheral.
+  Future<void> togglePeripheral() async {
+    if (peripheral.running) {
+      await peripheral.stop();
+    } else {
+      await peripheral.start();
+    }
+    notifyListeners();
+  }
+
   /// Starts or stops the network publication.
   Future<void> togglePublishing() async {
     if (publisher.running) {
@@ -313,6 +392,7 @@ class AppState extends ChangeNotifier {
     } else {
       await publisher.start();
     }
+    _syncMenuBar();
     _persist();
     notifyListeners();
   }
@@ -342,6 +422,7 @@ class AppState extends ChangeNotifier {
     _syncConsole(action);
     for (int i = 0; i < count; i++) {
       unawaited(publisher.publish(action));
+      unawaited(peripheral.publish(action));
     }
     unawaited(injection.publish(action, repeat: count));
     notifyListeners();
@@ -566,8 +647,10 @@ class AppState extends ChangeNotifier {
     controller.onChanged = null;
     publisher.onChanged = null;
     injection.onChanged = null;
+    peripheral.onChanged = null;
     injection.stop();
     gestures.dispose();
+    peripheral.dispose();
     publisher.dispose();
     _buttonSubscription?.cancel();
     _consoleSubscription?.cancel();

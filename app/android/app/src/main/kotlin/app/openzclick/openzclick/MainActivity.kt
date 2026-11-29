@@ -111,5 +111,23 @@ class MainActivity : FlutterActivity() {
                     else -> InjectionService.handle(call, result)
                 }
             }
+
+        // The Bluetooth peripheral: the bridge presents the OpenBikeControl GATT
+        // service, so that an application connecting over Bluetooth finds the
+        // specification's UUIDs rather than nothing.
+        peripheral = BlePeripheralServer(this).also {
+            it.attach(flutterEngine.dartExecutor.binaryMessenger)
+        }
     }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        peripheral?.onRequestPermissionsResult(requestCode, grantResults)
+    }
+
+    private var peripheral: BlePeripheralServer? = null
 }

@@ -40,6 +40,9 @@ class FakeBridgeConsole implements PublisherPort {
   @override
   String? error;
 
+  @override
+  LateDiscovery discovery = LateDiscovery.noEvidence;
+
   bool consoleConnected = false;
 
   String? consoleAddress;

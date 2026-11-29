@@ -14,13 +14,59 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- **The screen names the one case nobody could explain: MyWhoosh looked
+  before the bridge was there.** It browses for `_openbikecontrol._tcp` once,
+  at startup, and never again. The bridge now reads the mDNS traffic it already
+  answers, remembers when a browse arrived and when its own announcement began,
+  and when every browse came first it says so in the simple screen, with the
+  one action that helps: quit MyWhoosh and open it again. The measurement is a
+  wire observation; attributing the browse to the game is an inference, and the
+  card only appears when a browse was actually seen.
+- **The bridge can now be the Bluetooth controller an application connects to.**
+  The GATT service uses the specification's UUIDs (`d273f680`, buttons `f681`,
+  haptics `f682`, app info `f683`) instead of project-local ones, with the SIG
+  Device Information service beside it. Notifications go through one serialized
+  queue spaced by 500 ms, because Android drops concurrent notifications and a
+  lost release leaves a button stuck down; buttons changed together share one
+  frame, capped at the specification's 20 bytes. The Android backend
+  (`BluetoothGattServer`) is written and compiles; macOS and iOS still need a
+  `CBPeripheralManager` one, and nothing has been measured against a real
+  application yet.
+- **An iOS announcement that does not need Apple's entitlement.** The system
+  Bonjour publisher registers `_openbikecontrol._tcp` on the port the bridge
+  already holds; the daemon emits the multicast. `NWListener` was not used
+  because it must own the port, and this one is already open in Dart. What
+  remains unproven is whether a game on another device connects to an iPhone
+  that announces: nothing has been measured on an iPhone.
+- **The application says when a newer release exists, and nothing more.** Once a
+  day, after the first frame, one GET of the static `downloads/version.txt` with
+  a three second timeout; the published version is compared by number, so 0.3.10
+  is newer than 0.3.9 and a build number breaks a tie. A newer release puts one
+  line on the simple screen and a `Check now` card in Advanced. A failed check is
+  silence: no error, nothing stored, nothing retried before the next launch.
+  Nothing is downloaded or installed, and the request carries no identifier.
+- **A menu bar item on macOS, and keyboard injection with `CGEvent`.** The
+  application keeps running when its window closes, shows the bridge state in the
+  menu bar and starts or stops it from there. Keys and clicks are posted as
+  `CGEvent`s once the rider grants the Accessibility permission, which the first
+  press asks for. The macOS build is no longer sandboxed, because a sandboxed
+  application cannot be granted that permission. Unit-tested against a mocked
+  channel; not measured on a Mac.
+
 ### Changed
+- **The interface says an iPhone is not supported, in the same breath as it runs
+  the bridge.** The announcement now works on iOS, but no game on another device
+  has been measured connecting to an iPhone: the Network screen therefore keeps
+  the publish switch and carries one sentence saying the platform is not
+  supported yet, so that a running bridge is never read as a promise.
 - Documentation no longer lists iOS as a supported platform. Supported platforms
   are Windows, macOS and Android: no iPhone has been tried with a real
-  controller, and Apple has not granted the multicast entitlement, so the bridge
-  cannot announce itself from a phone. An iPhone stays useful as a console. The
-  iOS build keeps compiling and its unsigned `.ipa` stays on the release page,
-  labelled as unsupported.
+  controller, so nothing of that chain is measured. The announcement itself is no
+  longer the blocker, the system publisher provides it without an entitlement;
+  what is unproven is a game on another device connecting to a phone. An iPhone
+  stays useful as a console. The iOS build keeps compiling and its unsigned
+  `.ipa` stays on the release page, labelled as unsupported.
 
 ### Fixed
 - **The release page no longer offers a file nothing builds.** All four

@@ -7,27 +7,32 @@ hardware.
 ## Capability matrix
 
 Supported today: **Windows, macOS, Android**. The iOS column is kept because the
-build exists, but iOS is **not supported**: nothing was verified on an iPhone,
-and the multicast entitlement below is still missing.
+build exists, but iOS is **not supported**: nothing was verified on an iPhone.
+The entitlement is no longer the reason: the system publisher announces without
+it, and what is missing is a measurement, a game on another device connecting to
+a phone that announces.
 
 | Capability | Windows | Linux | macOS | Android | iOS (not supported) |
 |---|:--:|:--:|:--:|:--:|:--:|
 | Pair the controller, gears, left and right | ✅ | ✅ | ✅ | ✅ | ⚠️ unverified on an iPhone, always without an announcement |
 | Belongs to you, no account | ✅ | ✅ | ✅ | ✅ | ⚠️ unverified on an iPhone |
-| mDNS announcement + TCP server | ✅ | ✅ | ✅ | ✅ | ❌ blocked until Apple grants the entitlement |
+| mDNS announcement + TCP server | ✅ | ✅ | ✅ | ✅ | ⚠️ the announcement is implemented through the system Bonjour publisher, no entitlement involved; never measured on an iPhone |
 | Drive the bridge from a phone | ✅ | ✅ | ✅ | ✅ | ✅ console only, in a browser |
-| Keyboard injection (no protocol support) | ✅ `SendInput` | ✅ X11 | ❌ | - | - |
-| Tap injection (on-screen controls) | ❌ | ❌ | ❌ | ✅ accessibility service | ❌ |
+| Keyboard injection (no protocol support) | ✅ `SendInput` | ✅ X11 | ⚠️ `CGEvent`, not measured on a Mac | - | - |
+| Tap injection (on-screen controls) | ❌ | ❌ | ⚠️ `CGEvent`, not measured on a Mac | ✅ accessibility service | ❌ |
+| Bluetooth controller (GATT peripheral) | ❌ | ❌ | ❌ | ⚠️ written and compiled, never measured against an application | ❌ |
 | Become the trainer (FTMS peripheral) | ❌ | ❌ | ❌ | ❌ | ❌ |
 
 ✅ verified · ⚠️ works with a platform constraint · ❌ not implemented, open to a
 contributor
 
-iOS forbids synthetic input entirely, and its mDNS is blocked until Apple grants
-the multicast entitlement. **The Bluetooth radio has never been exercised on an
-iPhone against real hardware**, so the first two rows describe code that builds,
-not a path a rider can rely on. An iPhone is useful as a console: the bridge
-shows its address, the phone opens it in a browser.
+iOS has no synthetic input at all, and its announcement now goes through the
+system Bonjour publisher instead of a multicast socket, which is why the Apple
+entitlement is no longer what blocks it. **The Bluetooth radio has never been
+exercised on an iPhone against real hardware**, and no iPhone has announced a
+service to a game on another device, so the first two rows describe code that
+builds, not a path a rider can rely on. An iPhone is useful as a console: the
+bridge shows its address, the phone opens it in a browser.
 
 ## Measured on real hardware
 

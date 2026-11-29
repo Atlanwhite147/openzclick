@@ -12,5 +12,6 @@ export 'controller_side.dart';
 export 'controller_watchdog.dart';
 export 'codec.dart';
 export 'dns_sd.dart';
+export 'late_discovery.dart';
 export 'link_policy.dart';
 export 'messages.dart';

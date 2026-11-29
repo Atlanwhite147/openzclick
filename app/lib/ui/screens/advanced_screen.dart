@@ -14,8 +14,77 @@ import 'package:openzclick_core/openzclick_core.dart';
 
 import '../../net/android_injection.dart';
 import '../../net/key_profiles.dart';
+import '../../platform/links.dart';
+import '../../platform/training_app_launcher.dart';
+import '../../platform/update_check.dart';
+import '../../platform/version.dart';
 import '../../state/app_state.dart';
 import '../console_cards.dart';
+
+/// The version this build runs, when it was last checked, and the one button a
+/// rider needs to ask again now.
+///
+/// The check is automatic and silent: this card exists for the two cases where a
+/// rider wants to see it, a version they read in a bug report, and a press that
+/// forces a check instead of waiting a day.
+class _UpdateCard extends StatelessWidget {
+  const _UpdateCard({required this.state});
+
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final UpdateChecker updates = state.updates;
+    final String? latest = state.updateVersion;
+    final DateTime? checked = updates.lastCheck;
+    final String subtitle;
+    if (latest != null) {
+      subtitle =
+          'openzclick $latest is published. Nothing is downloaded '
+          'automatically: open the page and choose your platform.';
+    } else if (checked != null) {
+      subtitle = 'Up to date, checked ${_stamp(checked)}';
+    } else {
+      subtitle = 'Not checked yet, and nothing is shown when the check fails';
+    }
+    return Card(
+      child: Column(
+        children: <Widget>[
+          ListTile(
+            leading: const Icon(Icons.system_update_alt),
+            title: Text('openzclick $appVersion'),
+            subtitle: Text(subtitle),
+            trailing: TextButton(
+              onPressed: () => state.checkForUpdates(force: true),
+              child: const Text('Check now'),
+            ),
+          ),
+          if (latest != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 8, bottom: 8),
+                child: TextButton.icon(
+                  onPressed: () =>
+                      TrainingAppLauncher.openUri(Uri.parse(updatePageUrl)),
+                  icon: const Icon(Icons.open_in_new),
+                  label: const Text('Open the download page'),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// `2026-11-29 21:02`, local time, without pulling in a formatting package.
+  static String _stamp(DateTime at) {
+    final DateTime local = at.toLocal();
+    String two(int value) => value.toString().padLeft(2, '0');
+    return '${local.year}-${two(local.month)}-${two(local.day)} '
+        '${two(local.hour)}:${two(local.minute)}';
+  }
+}
 
 /// Tap injection, key injection and the protocol test bench.
 class AdvancedScreen extends StatelessWidget {
@@ -32,9 +101,42 @@ class AdvancedScreen extends StatelessWidget {
       builder: (BuildContext context, _) => ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
+          _PeripheralCard(state: state),
           _InjectionCard(state: state),
           _ProtocolBench(state: state),
+          _UpdateCard(state: state),
         ],
+      ),
+    );
+  }
+}
+
+/// The Bluetooth peripheral: a second announcement, for the applications that
+/// look for a controller over Bluetooth rather than over the network.
+class _PeripheralCard extends StatelessWidget {
+  const _PeripheralCard({required this.state});
+
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool supported = state.peripheral.supported;
+    final bool running = state.peripheral.running;
+    return Card(
+      child: SwitchListTile(
+        title: const Text('Bluetooth controller'),
+        subtitle: Text(
+          !supported
+              ? 'Not available on this device'
+              : state.peripheral.error ??
+                    (running
+                        ? 'An application can connect to the controller over '
+                              'Bluetooth'
+                        : 'For applications that only look for a Bluetooth '
+                              'controller'),
+        ),
+        value: running,
+        onChanged: supported ? (_) => state.togglePeripheral() : null,
       ),
     );
   }
