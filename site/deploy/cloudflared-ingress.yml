@@ -1,0 +1,4 @@
+# Block to add to /home/ubuntu/.cloudflared/config.yml, above the catch-all
+# `- service: http_status:404` line. Keep the 2-space indentation.
+  - hostname: openzclick.147.ovh
+    service: http://127.0.0.1:8660

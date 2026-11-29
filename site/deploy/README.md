@@ -1,0 +1,74 @@
+# openzclick.147.ovh — how this site is actually served
+
+Static files, no build step. They are served by nginx on the mini PC (`hermes`,
+100.73.187.55) on `127.0.0.1:8660`, and published by the **existing** Cloudflare
+tunnel `hermes-local` — the connector that already runs on that machine. No port
+is opened anywhere, no origin certificate to renew: TLS ends at Cloudflare.
+
+```
+internet ──► Cloudflare edge (TLS) ──► tunnel hermes-local ──► 127.0.0.1:8660 (nginx) ──► /var/www/openzclick
+```
+
+| Piece | Where |
+|---|---|
+| files | `/var/www/openzclick` (owned by `www-data`) |
+| vhost | `/etc/nginx/sites-available/openzclick`, listen `127.0.0.1:8660` |
+| tunnel ingress | `~/.cloudflared/config.yml`, tunnel `b3b55161-4264-40ea-a986-52a708306a29` |
+| connector | `cloudflared-hermes.service` (enabled, systemd) |
+| DNS | `openzclick.147.ovh` CNAME → `b3b55161-4264-40ea-a986-52a708306a29.cfargotunnel.com`, proxied |
+
+The tunnel on the Tencent VPS (`Equily-Tencent`) is untouched: it carries
+`agent.147.ovh` and the other hostnames of that box.
+
+## Update the site
+
+From the repository root:
+
+```sh
+rsync -a --delete --exclude deploy --exclude README.md site/ /var/www/openzclick.tmp/
+sudo rsync -a --delete /var/www/openzclick.tmp/ /var/www/openzclick/
+sudo chown -R www-data:www-data /var/www/openzclick
+rm -rf /var/www/openzclick.tmp
+curl -sI http://127.0.0.1:8660/ | head -3
+```
+
+`deploy/install.sh` does the same in one go.
+
+## First install on a fresh machine
+
+```sh
+sudo mkdir -p /var/www/openzclick
+sudo rsync -a --delete --exclude deploy --exclude README.md site/ /var/www/openzclick/
+sudo chown -R www-data:www-data /var/www/openzclick
+sudo cp site/deploy/nginx/openzclick.conf /etc/nginx/sites-available/openzclick
+sudo ln -sf /etc/nginx/sites-available/openzclick /etc/nginx/sites-enabled/openzclick
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Then the tunnel side, once:
+
+```sh
+# add to ~/.cloudflared/config.yml, above the catch-all http_status:404
+#   - hostname: openzclick.147.ovh
+#     service: http://127.0.0.1:8660
+cloudflared tunnel --config ~/.cloudflared/config.yml ingress validate
+sudo systemctl restart cloudflared-hermes
+```
+
+And the DNS record (Cloudflare API, zone `bfcfdeb10d3b4e890baaa99565579b0b`):
+
+```
+POST /zones/<zone>/dns_records
+{"type":"CNAME","name":"openzclick","content":"b3b55161-4264-40ea-a986-52a708306a29.cfargotunnel.com","proxied":true}
+```
+
+## Checks
+
+```sh
+curl -sI https://openzclick.147.ovh/                     # 200, text/html
+curl -s  https://openzclick.147.ovh/ | grep -c MyWhoosh  # > 0
+curl -sI https://openzclick.147.ovh/assets/css/style.css # 200, max-age=2592000
+```
+
+A `530` or `1033` means the connector is down; `404` from Cloudflare means the
+ingress rule or the DNS record is missing.

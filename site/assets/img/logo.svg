@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1000 1000">
+  <defs>
+    <mask id="quarter-annulus">
+      <rect x="0" y="0" width="625" height="625" fill="#ffffff"/>
+      <circle cx="625" cy="625" r="210" fill="#000000"/>
+    </mask>
+    <mask id="ring">
+      <circle cx="625" cy="625" r="290" fill="#ffffff"/>
+      <circle cx="625" cy="625" r="110" fill="#000000"/>
+    </mask>
+  </defs>
+  <circle cx="625" cy="625" r="405" fill="#D6427E" mask="url(#quarter-annulus)"/>
+  <circle cx="625" cy="625" r="290" fill="#E8622C" mask="url(#ring)"/>
+</svg>
