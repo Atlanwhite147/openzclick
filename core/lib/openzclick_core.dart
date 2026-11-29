@@ -8,3 +8,4 @@ export 'src/devices/openzclick_devices.dart';
 export 'src/mapping/openzclick_mapping.dart';
 export 'src/protocol/openzclick_protocol.dart';
 export 'src/shifting/openzclick_shifting.dart';
+export 'src/update/openzclick_update.dart';

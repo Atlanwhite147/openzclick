@@ -39,6 +39,13 @@ All notable changes to this project are documented here. The format follows [Kee
   because it must own the port, and this one is already open in Dart. What
   remains unproven is whether a game on another device connects to an iPhone
   that announces: nothing has been measured on an iPhone.
+- **The application says when a newer release exists, and nothing more.** Once a
+  day, after the first frame, one GET of the static `downloads/version.txt` with
+  a three second timeout; the published version is compared by number, so 0.3.10
+  is newer than 0.3.9 and a build number breaks a tie. A newer release puts one
+  line on the simple screen and a `Check now` card in Advanced. A failed check is
+  silence: no error, nothing stored, nothing retried before the next launch.
+  Nothing is downloaded or installed, and the request carries no identifier.
 - **A menu bar item on macOS, and keyboard injection with `CGEvent`.** The
   application keeps running when its window closes, shows the bridge state in the
   menu bar and starts or stops it from there. Keys and clicks are posted as

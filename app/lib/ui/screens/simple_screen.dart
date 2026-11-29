@@ -16,6 +16,7 @@ import 'package:flutter/material.dart' hide Action;
 import 'package:openzclick_core/openzclick_core.dart' show LateDiscovery;
 
 import '../../ble/controller_connection.dart';
+import '../../platform/links.dart';
 import '../../platform/training_app_launcher.dart';
 import '../../state/app_state.dart';
 import '../design.dart';
@@ -190,6 +191,28 @@ class _SimpleScreenState extends State<SimpleScreen> {
                 on: true,
                 label: 'Controller battery $battery %',
                 color: battery <= 20 ? Tokens.alarm : Tokens.good,
+              ),
+            ],
+            // Discreet, and one word of action: the rider decides, nothing is
+            // downloaded or installed here. Absent when the check failed or when
+            // the published release is the one running.
+            if (state.updateAvailable) ...<Widget>[
+              const SizedBox(height: 8),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      'openzclick ${state.updateVersion} is out',
+                      style: Theme.of(context).textTheme.bodySmall!
+                          .copyWith(color: Tokens.muted),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () =>
+                        TrainingAppLauncher.openUri(Uri.parse(updatePageUrl)),
+                    child: const Text('Update'),
+                  ),
+                ],
               ),
             ],
             // The second step of a real session, and the only one that needed

@@ -42,6 +42,14 @@ class _OpenZclickAppState extends State<OpenZclickApp> {
   void initState() {
     super.initState();
     unawaited(_start());
+    // The update check waits for the first frame: an application that cannot
+    // reach the network must start exactly as fast, and the check is a courtesy,
+    // not a dependency. Skipped when a state is supplied, which is how tests run.
+    if (widget.state == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        unawaited(_state.checkForUpdates());
+      });
+    }
   }
 
   /// Restores the settings saved by the last run.

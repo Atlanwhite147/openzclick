@@ -13,6 +13,8 @@ import '../net/publisher.dart';
 import '../platform/android_keepalive.dart';
 import '../platform/capabilities.dart';
 import '../platform/menu_bar.dart';
+import '../platform/update_check.dart';
+import '../platform/version.dart';
 import '../settings/display_mode.dart';
 import '../settings/settings_store.dart';
 
@@ -176,7 +178,9 @@ class AppState extends ChangeNotifier {
     GearProfile? profile,
     Duration? doubleTapWindow,
     PublisherPort? publisher,
+    UpdateChecker? updates,
   }) : _publisherOverride = publisher,
+       _updatesOverride = updates,
        engine = GearEngine(
          profile: profile ?? GearProfile.road12,
          initialGear: 5,
@@ -216,6 +220,31 @@ class AppState extends ChangeNotifier {
 
   /// Wire to the macOS menu bar; a no-op on every other host.
   final MacMenuBar menuBar = MacMenuBar();
+
+  /// The update check: one anonymous file, once a day, never in the way.
+  ///
+  /// [UpdateChecker] is injected by the tests, which is how the network and the
+  /// clock stay out of the suite.
+  late final UpdateChecker updates =
+      _updatesOverride ??
+      UpdateChecker(installed: ReleaseVersion.parse(appVersion)!);
+
+  final UpdateChecker? _updatesOverride;
+
+  /// True when the download page publishes a newer release than this build.
+  bool get updateAvailable => updates.isAvailable;
+
+  /// Version the download page publishes, `null` when it is not newer.
+  String? get updateVersion => updates.decision.latest?.toString();
+
+  /// Runs an update check and refreshes the interface with its conclusion.
+  ///
+  /// Called after the first frame on a real launch, and by the Advanced screen's
+  /// button. A failure changes nothing on screen: see `UpdateChecker`.
+  Future<void> checkForUpdates({bool force = false}) async {
+    await updates.check(force: force);
+    notifyListeners();
+  }
 
   /// Tells the macOS menu bar what the bridge is doing.
   ///
