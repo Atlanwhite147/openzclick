@@ -117,7 +117,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('not one on Ethernet'), findsOneWidget);
-    expect(find.textContaining('Bonjour'), findsOneWidget);
+    // The app publishes its own announcement: nothing Apple has to be
+    // installed for it, and the text must not send a rider shopping.
+    expect(find.textContaining('224.0.0.251'), findsOneWidget);
+    expect(find.textContaining('Bonjour'), findsNothing);
   });
 
   testWidgets('the parked gear box answers without leaving the screen', (

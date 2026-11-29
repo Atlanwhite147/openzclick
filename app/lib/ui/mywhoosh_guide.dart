@@ -266,9 +266,10 @@ class _Troubleshooting extends StatelessWidget {
           'Check both are on the same Wi-Fi, not one on Ethernet and the other '
               'on a guest network: MyWhoosh looks for the bridge with mDNS, '
               'which does not cross subnets.',
-          'On Windows, MyWhoosh needs Bonjour (installed with iTunes or the '
-              'Bonjour Print Services). Without it, mDNS discovery silently '
-              'returns nothing.',
+          'openzclick answers mDNS itself, from its own code, on '
+              '224.0.0.251 port 5353: nothing else has to be installed for it. '
+              'If MyWhoosh still sees nothing, the lookup is on its side, and '
+              'it has not been tested here on a bare Windows install.',
           'MyWhoosh on Android does not accept this connection over Wi-Fi; '
               'reported by several riders, so use a PC, a tablet on another '
               'platform, or MyWhoosh on Apple TV.',
