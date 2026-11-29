@@ -33,6 +33,12 @@ All notable changes to this project are documented here. The format follows [Kee
   (`BluetoothGattServer`) is written and compiles; macOS and iOS still need a
   `CBPeripheralManager` one, and nothing has been measured against a real
   application yet.
+- **An iOS announcement that does not need Apple's entitlement.** The system
+  Bonjour publisher registers `_openbikecontrol._tcp` on the port the bridge
+  already holds; the daemon emits the multicast. `NWListener` was not used
+  because it must own the port, and this one is already open in Dart. What
+  remains unproven is whether a game on another device connects to an iPhone
+  that announces: nothing has been measured on an iPhone.
 
 ### Changed
 - Documentation no longer lists iOS as a supported platform. Supported platforms

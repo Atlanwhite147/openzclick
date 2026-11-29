@@ -5,6 +5,7 @@ import 'package:openzclick_core/openzclick_core.dart';
 import 'package:openzclick_transports/openzclick_transports.dart';
 
 import 'android_multicast.dart';
+import 'ios_bonjour_advertiser.dart';
 import 'local_address.dart';
 import 'publisher_port.dart';
 
@@ -33,7 +34,7 @@ class NetworkPublisher implements PublisherPort {
     _transport = MdnsTcpTransport(
       instanceName: instanceName,
       port: port,
-      advertiser: advertise ? DartMdnsAdvertiser() : NoopMdnsAdvertiser(),
+      advertiser: advertise ? createMdnsAdvertiser() : NoopMdnsAdvertiser(),
       keymap: Keymap.defaults('openzclick'),
     );
     _subscription = _transport.events.listen(_onEvent);
@@ -317,3 +318,13 @@ PublisherPort createPublisher({
   bool advertise = true,
   int port = NetworkPublisher.defaultPort,
 }) => NetworkPublisher(advertise: advertise, port: port);
+
+/// The announcement that suits the host.
+///
+/// One Dart responder does the job everywhere but on iOS, where the application
+/// may not open a multicast socket without an entitlement: there the system
+/// publisher announces for it, on the port the bridge already holds.
+MdnsAdvertiser createMdnsAdvertiser() {
+  if (Platform.isIOS) return IosBonjourAdvertiser();
+  return DartMdnsAdvertiser();
+}

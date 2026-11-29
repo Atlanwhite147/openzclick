@@ -19,8 +19,12 @@ abstract final class Capabilities {
 
   /// True when the host can announce a service over mDNS.
   ///
-  /// iOS needs an entitlement Apple grants by hand.
-  static bool get canAnnounce => !isIOS;
+  /// iOS is not excluded any more: its system publisher (`NetService`) emits the
+  /// multicast, which is why the entitlement Apple grants by hand is not needed
+  /// for an announcement. What remains unmeasured on iOS is whether a game on
+  /// another device connects to a phone that announces; the announcement itself
+  /// is no longer the blocker.
+  static bool get canAnnounce => true;
 
   /// True when the host can listen on a TCP port and be reached by a training
   /// application.

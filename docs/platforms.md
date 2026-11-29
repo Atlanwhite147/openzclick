@@ -14,7 +14,7 @@ and the multicast entitlement below is still missing.
 |---|:--:|:--:|:--:|:--:|:--:|
 | Pair the controller, gears, left and right | ✅ | ✅ | ✅ | ✅ | ⚠️ unverified on an iPhone, always without an announcement |
 | Belongs to you, no account | ✅ | ✅ | ✅ | ✅ | ⚠️ unverified on an iPhone |
-| mDNS announcement + TCP server | ✅ | ✅ | ✅ | ✅ | ❌ blocked until Apple grants the entitlement |
+| mDNS announcement + TCP server | ✅ | ✅ | ✅ | ✅ | ⚠️ the announcement is implemented through the system Bonjour publisher, no entitlement involved; never measured on an iPhone |
 | Drive the bridge from a phone | ✅ | ✅ | ✅ | ✅ | ✅ console only, in a browser |
 | Keyboard injection (no protocol support) | ✅ `SendInput` | ✅ X11 | ❌ | - | - |
 | Tap injection (on-screen controls) | ❌ | ❌ | ❌ | ✅ accessibility service | ❌ |
@@ -24,11 +24,13 @@ and the multicast entitlement below is still missing.
 ✅ verified · ⚠️ works with a platform constraint · ❌ not implemented, open to a
 contributor
 
-iOS forbids synthetic input entirely, and its mDNS is blocked until Apple grants
-the multicast entitlement. **The Bluetooth radio has never been exercised on an
-iPhone against real hardware**, so the first two rows describe code that builds,
-not a path a rider can rely on. An iPhone is useful as a console: the bridge
-shows its address, the phone opens it in a browser.
+iOS has no synthetic input at all, and its announcement now goes through the
+system Bonjour publisher instead of a multicast socket, which is why the Apple
+entitlement is no longer what blocks it. **The Bluetooth radio has never been
+exercised on an iPhone against real hardware**, and no iPhone has announced a
+service to a game on another device, so the first two rows describe code that
+builds, not a path a rider can rely on. An iPhone is useful as a console: the
+bridge shows its address, the phone opens it in a browser.
 
 ## Measured on real hardware
 
