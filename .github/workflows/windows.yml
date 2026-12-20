@@ -97,6 +97,7 @@ jobs:
 
       - name: Read the version the release is named after
         id: version
+        shell: bash
         run: |
           version=$(grep -m1 '^version:' app/pubspec.yaml | sed 's/^version: *//' | cut -d'+' -f1)
           if [ -z "$version" ]; then
