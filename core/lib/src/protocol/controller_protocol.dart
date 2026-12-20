@@ -353,13 +353,28 @@ abstract final class ControllerCodec {
         final ClickButtonMask? buttons = parseClickNotification(body);
         return buttons == null ? null : ClickMessage(buttons);
       case ControllerMessageType.battery:
-        return body.isEmpty ? null : BatteryMessage(body[0]);
+        return parseBattery(body);
       case ControllerMessageType.empty:
       case ControllerMessageType.disconnect:
         return ControlMessage(type);
       default:
         return null;
     }
+  }
+
+  /// Parses the body of a battery frame (`0x19`).
+  ///
+  /// The body is protobuf: one varint field holding the level, `08 <level>`
+  /// (field 1) or `10 <level>` (field 2, as a Click v1 sends it). Reading the
+  /// first byte as the level showed the field tag instead, 8 % or 16 %. A body
+  /// that does not start with a varint tag keeps the raw first-byte reading.
+  static BatteryMessage? parseBattery(List<int> body) {
+    if (body.isEmpty) return null;
+    if (body.length >= 2 && (body[0] & 0x07) == 0 && body[0] >= 0x08) {
+      final _VarintResult varint = _readVarint(body, 1);
+      if (varint.value <= 100) return BatteryMessage(varint.value);
+    }
+    return BatteryMessage(body[0]);
   }
 
   /// Parses the button mask of a `0x23` frame.
