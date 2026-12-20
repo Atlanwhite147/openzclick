@@ -73,15 +73,21 @@ class ControllerCrypto {
     return encoded.sublist(1);
   }
 
+  /// Big-endian bytes of [value], left-padded to [length].
+  ///
+  /// Two hex digits make one byte. Reading one digit per byte kept only the
+  /// first half of the shared secret, spread over 32 nibbles, so no real
+  /// controller derived the same key.
   static List<int> _bigIntToBytes(BigInt value, int length) {
+    final String hex = value.toRadixString(16).padLeft(length * 2, '0');
+    if (hex.length != length * 2) {
+      throw ArgumentError.value(
+          value, 'value', 'does not fit in $length bytes');
+    }
     final Uint8List out = Uint8List(length);
-    final List<int> bytes = value
-        .toRadixString(16)
-        .padLeft(length * 2, '0')
-        .codeUnits
-        .map((int c) => int.parse(String.fromCharCode(c), radix: 16))
-        .toList();
-    out.setRange(0, length, bytes);
+    for (int i = 0; i < length; i++) {
+      out[i] = int.parse(hex.substring(i * 2, i * 2 + 2), radix: 16);
+    }
     return out;
   }
 
@@ -136,8 +142,9 @@ class ControllerCrypto {
         Uint8List.fromList(effectiveSalt),
         Uint8List(0),
       ));
-    final Uint8List derived =
-        derivator.process(Uint8List.fromList(sharedBytes));
+    // pointycastle's HKDF appends the input of `process` to the info, so the
+    // input stays empty: the key material is already in the parameters.
+    final Uint8List derived = derivator.process(Uint8List(0));
 
     return ControllerCrypto._(
       derived.sublist(0, 32),
