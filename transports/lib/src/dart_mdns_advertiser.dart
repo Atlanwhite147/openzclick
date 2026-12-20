@@ -10,6 +10,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'mdns_advertiser.dart';
 
@@ -225,13 +226,15 @@ class DartMdnsAdvertiser implements MdnsAdvertiser {
 
     RawDatagramSocket socket;
     try {
+      // Windows has no SO_REUSEPORT: asking for it throws there, and not
+      // always a SocketException, so it is never asked for on Windows.
       socket = await RawDatagramSocket.bind(
         InternetAddress.anyIPv4,
         mdnsPort,
         reuseAddress: true,
-        reusePort: true,
+        reusePort: !Platform.isWindows,
       );
-    } on SocketException {
+    } catch (_) {
       // Some platforms refuse port sharing; a plain bind still serves queries.
       socket = await RawDatagramSocket.bind(
         InternetAddress.anyIPv4,
@@ -240,7 +243,7 @@ class DartMdnsAdvertiser implements MdnsAdvertiser {
       );
     }
     _socket = socket;
-    socket.joinMulticast(InternetAddress(mdnsMulticastAddress));
+    await _join(socket);
     socket.broadcastEnabled = true;
     socket.listen(_onPacket);
 
@@ -291,7 +294,7 @@ class DartMdnsAdvertiser implements MdnsAdvertiser {
     // and on the multicast group, as classic DNS-SD responders do.
     _socket?.send(response, datagram.address, datagram.port);
     if (datagram.port != mdnsPort) {
-      _socket?.send(response, InternetAddress(mdnsMulticastAddress), mdnsPort);
+      _multicast(response);
     }
   }
 
@@ -385,7 +388,7 @@ class DartMdnsAdvertiser implements MdnsAdvertiser {
 
   void _send(List<int> packet) {
     try {
-      _socket?.send(packet, InternetAddress(mdnsMulticastAddress), mdnsPort);
+      _multicast(packet);
     } catch (_) {
       // A closed socket during unregister is expected.
     }
@@ -397,6 +400,121 @@ class DartMdnsAdvertiser implements MdnsAdvertiser {
         .replaceAll(RegExp(r'[^a-z0-9-]+'), '-')
         .replaceAll(RegExp(r'^-+|-+$'), '');
     return cleaned.isEmpty ? 'openzclick' : cleaned;
+  }
+
+  /// Why the responder may not hear queries: the last join error, or null.
+  ///
+  /// The join is best effort, so a failure is kept here for diagnostics
+  /// rather than thrown.
+  Object? lastJoinError;
+
+  /// Joins the mDNS group on every interface that carries an announced
+  /// address.
+  ///
+  /// With no interface named, the system picks one. On Windows with a VPN
+  /// adapter (Tailscale takes metric 5, Wi-Fi 50) it picked the tunnel, and
+  /// a tablet on the same Wi-Fi never saw the announcement.
+  Future<void> _join(RawDatagramSocket socket) async {
+    final InternetAddress group = InternetAddress(mdnsMulticastAddress);
+    bool joined = false;
+    lastJoinError = null;
+    try {
+      final List<NetworkInterface> interfaces = await NetworkInterface.list(
+        type: InternetAddressType.IPv4,
+      );
+      for (final NetworkInterface interface in interfaces) {
+        if (!interface.addresses.any(
+          (InternetAddress a) => _resolved.contains(a.address),
+        )) {
+          continue;
+        }
+        try {
+          socket.joinMulticast(group, interface);
+          joined = true;
+        } catch (e) {
+          // One interface refusing the group must not stop the others.
+          lastJoinError = e;
+        }
+      }
+    } catch (e) {
+      // Listing interfaces is not allowed everywhere; the default join follows.
+      lastJoinError = e;
+    }
+    if (!joined) {
+      try {
+        socket.joinMulticast(group);
+      } catch (e) {
+        lastJoinError = e;
+      }
+    }
+  }
+
+  /// Sends [packet] to the mDNS group once from each announced address.
+  ///
+  /// The outgoing interface is set per packet (`IP_MULTICAST_IF`), so a
+  /// machine with Wi-Fi and a virtual adapter (Hyper-V, WSL, Docker) reaches
+  /// both networks instead of whichever one the system picks.
+  void _multicast(List<int> packet) {
+    final RawDatagramSocket? socket = _socket;
+    if (socket == null) return;
+    final InternetAddress group = InternetAddress(mdnsMulticastAddress);
+    final List<String> from =
+        _resolved.where((String a) => a != '127.0.0.1').toList();
+    if (from.isEmpty) {
+      socket.send(packet, group, mdnsPort);
+      return;
+    }
+    for (final String address in from) {
+      try {
+        socket.setRawOption(
+          RawSocketOption(
+            RawSocketOption.levelIPv4,
+            RawSocketOption.IPv4MulticastInterface,
+            Uint8List.fromList(InternetAddress(address).rawAddress),
+          ),
+        );
+      } catch (_) {
+        // Without it the system default interface sends, as before.
+      }
+      socket.send(packet, group, mdnsPort);
+    }
+  }
+
+  /// The addresses worth announcing, home-network ones first.
+  ///
+  /// A Tailscale address (100.64.0.0/10) or a link-local one (169.254/16) is
+  /// never announced, whatever its interface is called. On Android the
+  /// tunnel's interface name does not match the excluded prefixes, so its
+  /// 100.x address went out first and the training app on another device
+  /// tried it and never connected. The ranges are the ones the app already
+  /// hides from the address it shows (`app/lib/net/local_address.dart`).
+  static List<String> advertisableAddresses(List<String> addresses) {
+    final List<String> private = <String>[];
+    final List<String> other = <String>[];
+    for (final String address in addresses) {
+      final List<int>? o = _octets(address);
+      if (o == null) continue;
+      if (o[0] == 127) continue;
+      if (o[0] == 169 && o[1] == 254) continue;
+      if (o[0] == 100 && o[1] >= 64 && o[1] <= 127) continue;
+      final bool isPrivate = o[0] == 10 ||
+          (o[0] == 172 && o[1] >= 16 && o[1] <= 31) ||
+          (o[0] == 192 && o[1] == 168);
+      (isPrivate ? private : other).add(address);
+    }
+    return <String>[...private, ...other];
+  }
+
+  static List<int>? _octets(String address) {
+    final List<String> parts = address.split('.');
+    if (parts.length != 4) return null;
+    final List<int> out = <int>[];
+    for (final String part in parts) {
+      final int? value = int.tryParse(part);
+      if (value == null || value < 0 || value > 255) return null;
+      out.add(value);
+    }
+    return out;
   }
 
   /// Every non-loopback IPv4 address of the machine.
@@ -417,12 +535,12 @@ class DartMdnsAdvertiser implements MdnsAdvertiser {
         'tap',
         'tailscale',
       ];
-      final List<String> found = <String>[
+      final List<String> found = advertisableAddresses(<String>[
         for (final NetworkInterface interface in interfaces)
-          if (!excluded.any(interface.name.startsWith))
+          if (!excluded.any(interface.name.toLowerCase().startsWith))
             for (final InternetAddress address in interface.addresses)
               if (!address.isLoopback) address.address,
-      ];
+      ]);
       return found.isEmpty ? <String>['127.0.0.1'] : found;
     } catch (_) {
       return <String>['127.0.0.1'];

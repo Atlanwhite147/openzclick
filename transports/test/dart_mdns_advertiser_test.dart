@@ -86,4 +86,28 @@ void main() {
             ? false
             : 'multicast binding is platform dependent');
   });
+
+  group('advertisableAddresses', () {
+    test('a Tailscale address is never announced, the LAN one comes first', () {
+      expect(
+        DartMdnsAdvertiser.advertisableAddresses(<String>[
+          '100.64.0.1',
+          '192.168.1.50',
+        ]),
+        <String>['192.168.1.50'],
+      );
+    });
+
+    test('link-local and loopback are dropped; private before public', () {
+      expect(
+        DartMdnsAdvertiser.advertisableAddresses(<String>[
+          '169.254.3.4',
+          '127.0.0.1',
+          '203.0.113.9',
+          '10.0.0.7',
+        ]),
+        <String>['10.0.0.7', '203.0.113.9'],
+      );
+    });
+  });
 }
